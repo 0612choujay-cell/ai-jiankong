@@ -1,5 +1,5 @@
 <template>
-  <div class="stack">
+  <div class="stack board">
     <section v-if="lastTips.length" class="remind" aria-live="polite">
       <h3>上次要多注意</h3>
       <ul>
@@ -7,7 +7,7 @@
       </ul>
     </section>
 
-    <h2>這次要做什麼？</h2>
+    <h2 class="board-title">選擇任務</h2>
 
     <div class="tasks" role="radiogroup" aria-label="任務類型">
       <button
@@ -17,7 +17,8 @@
         @click="taskType = t.value"
       >
         <span class="emoji" aria-hidden="true">{{ t.emoji }}</span>
-        <span>{{ t.label }}</span>
+        <span class="t-label">{{ t.label }}</span>
+        <span class="tick" aria-hidden="true">{{ taskType === t.value ? '✔' : '' }}</span>
       </button>
     </div>
 
@@ -30,7 +31,7 @@
       >
     </label>
 
-    <h2>要專心多久？</h2>
+    <h2 class="board-title">專注長度</h2>
 
     <div class="stepper">
       <button aria-label="減少 1 分鐘" @click="bump(-1)">−</button>
@@ -144,32 +145,58 @@ function emitStart(demoMode) {
 </script>
 
 <style scoped>
-.remind { max-width: 36em; padding: 12px 16px; background: var(--c-surface); border-radius: 12px; }
+/* 任務公布欄：羊皮紙面板、一列一個任務、像遊戲裡選任務。 */
+.board {
+  --p-bg: #e9bf8c; --p-row: #f1d6b4; --p-edge: #7a4b25; --p-dark: #b98a5c; --p-ink: #3b2412; --p-blue: #2f3fb5;
+  max-width: 560px; margin: 0 auto; padding: 18px 16px 20px;
+  background: var(--p-bg); color: var(--p-ink);
+  border: 4px solid var(--p-edge); border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #f6e2c3, 0 6px 0 #4a2c14, 0 10px 24px rgba(0,0,0,.45);
+  image-rendering: pixelated;
+}
+.board-title {
+  font-size: var(--fs-title); margin: 4px 0 0; text-align: center; letter-spacing: .15em;
+  text-shadow: 2px 2px 0 #f6e2c3;
+}
+.remind { max-width: 36em; padding: 10px 14px; background: var(--p-row); border: 3px dashed var(--p-edge); border-radius: 4px; }
 .remind h3 { margin: 0 0 6px; }
 .remind ul { margin: 0; padding-left: 1.2em; }
-h2 { font-size: var(--fs-title); margin: 0; }
-.tasks, .presets { display: flex; gap: var(--gap); flex-wrap: wrap; justify-content: center; }
+.tasks { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.presets { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .task {
-  min-width: 120px; min-height: var(--tap-primary);
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  padding: 12px; font-size: var(--fs-body);
+  width: 100%; min-height: var(--tap-primary);
+  display: flex; flex-direction: row; align-items: center; gap: 12px;
+  padding: 8px 14px; font-size: var(--fs-body); text-align: left;
+  color: var(--p-ink); background: var(--p-row);
+  border: 3px solid var(--p-dark); border-radius: 4px; box-shadow: 0 3px 0 var(--p-dark);
 }
-.task.on, .preset.on { outline: 3px solid var(--c-accent); background: var(--c-bg); }
+.task .t-label { flex: 1; font-weight: 700; letter-spacing: .08em; }
+.tick { width: 1.4em; color: #1d7a1d; font-size: 28px; font-weight: 900; text-align: center; }
+.task.on { outline: none; background: #fff0d6; border-color: var(--p-edge); box-shadow: 0 0 0 3px #f6e2c3, 0 3px 0 var(--p-edge); }
+.preset.on { outline: 3px solid var(--p-edge); background: #fff0d6; }
 .emoji { font-size: 28px; }
-.stepper { display: flex; align-items: center; gap: var(--gap); }
-.stepper button { width: var(--tap-primary); height: var(--tap-primary); font-size: 28px; }
-.minutes { font-size: var(--fs-title); min-width: 140px; }
-.minutes strong { font-size: 40px; }
-.preset { min-width: 88px; min-height: var(--tap-min); }
+.stepper { display: flex; align-items: center; justify-content: center; gap: var(--gap); }
+.stepper button, .preset, .calendar-btn, .demo {
+  color: var(--p-ink); background: var(--p-dark); border: 3px solid var(--p-edge); border-radius: 4px; box-shadow: 0 3px 0 var(--p-edge);
+}
+.stepper button { width: var(--tap-primary); height: var(--tap-primary); font-size: 28px; font-weight: 900; }
+.minutes { font-size: var(--fs-title); min-width: 140px; text-align: center; }
+.minutes strong { font-size: 40px; color: var(--p-blue); }
+.preset { min-width: 76px; min-height: var(--tap-min); background: var(--p-row); }
 .custom-label { display: flex; flex-direction: column; gap: 6px; align-items: center; font-size: var(--fs-body); }
 .custom-label input {
-  min-height: var(--tap-min); width: min(320px, 90vw); padding: 0 12px; font-size: var(--fs-body);
-  color: var(--c-text); background: var(--c-surface); border: 2px solid var(--c-accent); border-radius: 10px;
+  min-height: var(--tap-min); width: min(320px, 90%); padding: 0 12px; font-size: var(--fs-body);
+  color: var(--p-blue); background: #fff7e8; border: 3px solid var(--p-edge); border-radius: 4px;
 }
-.boss-hp { color: var(--c-text-dim); font-size: var(--fs-body); margin: 0; }
-.quest-link { color: var(--c-text-dim); font-size: var(--fs-body); }
-.go { min-width: 260px; }
-.demo { min-height: var(--tap-min); color: var(--c-text-dim); background: transparent; }
-.privacy-line { font-size: 15px; color: var(--c-text-dim); max-width: 36em; margin: 0;
+.boss-hp { color: var(--p-ink); font-size: var(--fs-body); margin: 0; text-align: center; }
+.calendar-btn { min-height: var(--tap-min); padding: 0 16px; align-self: center; }
+.quest-link { color: var(--p-ink); font-size: var(--fs-body); text-align: center; }
+.go {
+  min-width: 260px; align-self: center; font-weight: 900; letter-spacing: .2em;
+  color: var(--p-ink); background: #d99a55; border: 4px solid var(--p-edge); border-radius: 4px;
+  box-shadow: 0 0 0 3px #f6e2c3, 0 5px 0 #4a2c14;
+}
+.demo { min-height: var(--tap-min); align-self: center; background: transparent; box-shadow: none; border-style: dashed; }
+.privacy-line { font-size: 15px; color: var(--p-ink); max-width: 36em; margin: 0;
                 display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; }
 </style>
