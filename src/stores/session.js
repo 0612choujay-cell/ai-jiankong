@@ -1,3 +1,4 @@
+import { createRestDetector, REST_PROMPT_MS, REST_COOLDOWN_MS } from '../core/restPrompt.js'
 import { reactive, readonly } from 'vue'
 import { createCameraCapture } from '../core/cameraCapture.js'
 import { createInferenceService } from '../core/inferenceService.js'
@@ -108,6 +109,8 @@ const state = reactive({
   posture: 'upright',
   drowsy: false,
   phoneVisible: false,
+  // 看到打哈欠／伸懶腰：顯示「休息」按鈕，30 秒沒按就收掉。純布林。
+  restPrompt: false,
   // 沒在做事（手不動、沒拿書／杯子／水瓶）持續 IDLE_HOLD_MS 以上。純布林。
   idle: false,
   // 事件紀錄（時間＋原因，純文字標籤；見 core/eventLog.js）。
@@ -607,6 +610,23 @@ let autoBaseline = null // { collector, baseline, startedAt } | null
 const IDLE_HOLD_MS = 10_000
 const IDLE_MOTION = 0.15
 const STUDY_ITEM_TTL_MS = 6000 // 物件偵測約 3 秒一次，看到書／杯子之後這麼久內都算「有在用」
+// 打哈欠／伸懶腰 → 顯示「休息」按鈕；REST_PROMPT_MS 沒按就收掉，收掉後 REST_COOLDOWN_MS 內不再出現。
+const restDetector = createRestDetector()
+let restUntil = 0
+let restCooldownUntil = 0
+function showRestPrompt(now) {
+  if (state.restPrompt || now < restCooldownUntil) return
+  state.restPrompt = true
+  restUntil = now + REST_PROMPT_MS
+}
+function hideRestPrompt(now) {
+  state.restPrompt = false
+  restCooldownUntil = now + REST_COOLDOWN_MS
+  restDetector.reset()
+}
+function expireRestPrompt(now) {
+  if (state.restPrompt && now >= restUntil) hideRestPrompt(now)
+}
 let handMotion = null
 let handMotionAt = 0
 let studyItemUntil = 0
@@ -653,17 +673,20 @@ async function frame(gen) {
           }
         }
         if (r.metrics?.valid) lastValidPoseAt = now
+        if (!autoBaseline && restDetector.pushPose(now, r.metrics?.armsUp)) showRestPrompt(now)
         handMotion = r.metrics?.handMotion ?? null
         handMotionAt = now
       } else if (r.key === 'face') {
         analyzer.pushFace({ t: now, metrics: r.metrics })
         if (r.metrics?.valid) lastValidFaceAt = now
+        if (!autoBaseline && restDetector.pushFace(now, r.metrics?.jawOpen)) showRestPrompt(now)
       } else {
         state.phoneVisible = Boolean(r.metrics.phoneVisible)
         if (r.metrics.studyItem) studyItemUntil = now + STUDY_ITEM_TTL_MS
       }
     }
     updateIdle(now)
+    expireRestPrompt(now)
 
     // 暖機（靜默校準）期間畫面還在穩定，桌上原本就有的東西、剛進入畫面的雜訊
     // 都不算分心：不開手機陷阱、不敲鑼。暖機結束後才從「畫面乾淨」重新開始。
@@ -1360,6 +1383,7 @@ const api = {
    * 這裡刻意不補第二套真相（那是第 5 輪特地拿掉的東西）。
    */
   async enterBreak() {
+    if (state.restPrompt) hideRestPrompt(performance.now())
     if (fsm && !state.paused) await api.togglePause()
     setScreen('break')
     // 畫面變了 ＝「鏡頭該做什麼」變了（bumpCamGen() 的規則 1）。跟
@@ -1499,6 +1523,9 @@ const api = {
     // 卻在幾秒內被開一個根本不存在的手機陷阱。新的一場，畫面上什麼都還沒發生，
     // 一律視為「沒有手機」。
     state.phoneVisible = false
+    state.restPrompt = false
+    restCooldownUntil = 0
+    restDetector.reset()
     // 跨場次殘留的 cameraHealthy 是跟 C2 同一類問題（F3）：上一場如果鏡頭被系統
     // 收走過，這個布林會卡在 false，而 App.vue 完全沒有分支顯示它——後果是新的
     // 一場從頭到尾 elapsedMs 停在 0、魔王一滴血不掉，畫面上卻一個字都不會出現

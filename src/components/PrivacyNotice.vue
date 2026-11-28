@@ -38,7 +38,7 @@
     <div v-if="open" ref="detailEl" class="detail" @scroll="updateScrollHint">
       <h2>這個 App 會做什麼</h2>
       <ul>
-        <li>用前鏡頭即時分析坐姿與眼睛狀態，判斷有沒有駝背、低頭、想睡。</li>
+        <li>用前鏡頭即時分析坐姿與眼睛狀態，判斷有沒有駝背、低頭、想睡、打哈欠、伸懶腰。</li>
         <li>所有分析都在這台 iPad 上完成；第一次暖機需要網路下載模型，<strong>暖機完成後就可以開飛航模式玩</strong>。</li>
         <!-- 複審第 1 輪 B2：這裡原本寫「只分析畫面中最靠近鏡頭的一個人」——
              這句話不實。去讀 inferenceService.js 第 70 行起的註解：

@@ -218,6 +218,12 @@
       <StatusIndicator :items="statusItems" />
     </div>
 
+    <!-- 打哈欠／伸懶腰時出現；30 秒沒按就自己消失（session.js 的 restPrompt）。 -->
+    <div v-if="s.restPrompt" class="rest-prompt" role="status">
+      <span>要休息嗎？</span>
+      <button class="primary" @click="onBreak">休息</button>
+    </div>
+
     <button class="corner-bl pause" @click="session.togglePause()">
       {{ paused ? '繼續' : '暫停' }}
     </button>
@@ -251,6 +257,7 @@ import { copyKeyForEvent } from '../core/bossDialogue.js'
 import { BATTLE } from '../core/battleConfig.js'
 import { createBackAlarm } from '../core/backAlarm.js'
 import { getSharedCtx, getAlarmBuffer } from '../core/sharedAudio.js'
+import { playChime } from '../core/restPrompt.js'
 import { playGong, speakNow, PHONE_ALERT_TEXT, PHONE_ALERT_LANG, PHONE_ALERT_REPEAT_MS } from '../core/phoneAlert.js'
 
 const props = defineProps({
@@ -799,6 +806,10 @@ function onUndo(trapId) {
  * 自己決定要不要先暫停這一場（已經暫停中就不再 toggle，那會變成「按休息
  * 反而繼續」）。在這裡重複判斷一次就是下一個「兩套真相」。
  */
+watch(() => s.restPrompt, (on) => {
+  if (on && s.voiceEnabled) playChime(getSharedCtx())
+})
+
 function onBreak() {
   session.enterBreak()
 }
@@ -874,6 +885,12 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.rest-prompt {
+  position: absolute; left: 50%; bottom: max(96px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 6; display: flex; align-items: center; gap: 14px; padding: 10px 18px;
+  background: var(--c-bg); color: var(--c-text); font-size: 24px; font-weight: 700;
+  box-shadow: 0 -4px 0 0 #262626, 0 4px 0 0 #262626, -4px 0 0 0 #262626, 4px 0 0 0 #262626;
+}
 /* --- 英雄側：常駐鏡頭畫面 --- */
 .cam {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;

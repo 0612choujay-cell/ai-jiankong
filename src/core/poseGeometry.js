@@ -76,7 +76,12 @@ export function poseMetrics(landmarks) {
     if (visible(wristR)) handNearRatio = Math.min(handNearRatio, Math.hypot(wristR.x - earR.x, wristR.y - earR.y) / shoulderWidth)
   }
 
-  return { neckRatio, shoulderWidth, tiltRatio, handNearRatio, earsValid, shoulderSlope, wristShoulderRatio, valid: true }
+  // 伸懶腰：兩隻手腕都看得到、而且都明顯高過肩線（肩寬的 0.9 倍以上）。
+  const wL = landmarks[WRIST_L], wR = landmarks[WRIST_R]
+  const armsUp = visible(wL) && visible(wR)
+    && (shoulderMidY - wL.y) / shoulderWidth > 0.9 && (shoulderMidY - wR.y) / shoulderWidth > 0.9
+
+  return { neckRatio, shoulderWidth, tiltRatio, handNearRatio, earsValid, shoulderSlope, wristShoulderRatio, armsUp, valid: true }
 }
 
 const EYE_CLOSED_THRESHOLD = 0.5
@@ -186,5 +191,5 @@ export function faceMetrics(blendshapes, landmarks = null) {
   if (down > GAZE_DOWN_THRESHOLD) gaze = 'down'
   else if (blendSide > GAZE_SIDE_THRESHOLD || irisSide > IRIS_SIDE_THRESHOLD || up > GAZE_UP_THRESHOLD) gaze = 'away'
 
-  return { eyeClosed: blink > EYE_CLOSED_THRESHOLD, gaze, valid: true }
+  return { eyeClosed: blink > EYE_CLOSED_THRESHOLD, gaze, jawOpen: scoreOf(map, 'jawOpen'), valid: true }
 }
