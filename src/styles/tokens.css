@@ -1,8 +1,8 @@
 :root {
-  --c-bg: #12131a;
-  --c-surface: #1e2029;
-  --c-text: #f2f3f7;
-  --c-text-dim: #b8bcc9;
+  --c-bg: #2b1d12;
+  --c-surface: #5a3b20;
+  --c-text: #fff0d6;
+  --c-text-dim: #e6cfa6;
   --c-accent: #5ad1ff;
   --c-hero: #4ade80;
   --c-boss: #f472b6;
@@ -17,6 +17,6 @@
 
   --tap-min: 44px;
   --tap-primary: 60px;
-  --radius: 12px;
+  --radius: 0;
   --gap: 16px;
 }

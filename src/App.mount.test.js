@@ -92,7 +92,7 @@ const fakeSession = {
   // 畫面轉換才會經過「鏡頭該不該開」那個唯一判準。假的 session 只要做到
   // 同樣的畫面效果即可（真正的收斂行為由 session.secondSession.test.js 用
   // 真的 cameraCapture.js 驗證）。
-  // Task 19：PrivacyNotice 的「我知道了，開始」只換畫面到 'permission'，
+  // Task 19：PrivacyNotice 的「開始遊戲」只換畫面到 'permission'，
   // 還沒有要鏡頭——真正呼叫 boot() 的是 PermissionGate 的「開啟鏡頭」按鈕。
   // 複審第 1 輪 B3：包成 vi.fn()，才能斷言 App.vue 真的有呼叫它們——單看
   // fakeState.screen 的終態測不出來（把 App.vue 的 @agree/@granted 整個改回
@@ -192,7 +192,7 @@ describe('App.vue：privacy → permission → task（Task 19；【分任務校�
     expect(fakeState.screen).toBe('privacy')
     expect(fakeSession.boot).not.toHaveBeenCalled()
 
-    const agreeButton = [...el.querySelectorAll('button')].find((b) => b.textContent === '我知道了，開始')
+    const agreeButton = [...el.querySelectorAll('button')].find((b) => b.textContent === '開始遊戲')
     expect(agreeButton).not.toBeUndefined()
     agreeButton.click()
     await flush()

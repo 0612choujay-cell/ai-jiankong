@@ -1,7 +1,14 @@
 * { box-sizing: border-box; }
 html, body, #app { height: 100%; margin: 0; }
 body {
-  background: var(--c-bg);
+  /* 全部畫面共用的像素格底色（深木色方格），每一頁都一樣。 */
+  background-color: var(--c-bg);
+  background-image:
+    linear-gradient(45deg, #34231a 25%, transparent 25%, transparent 75%, #34231a 75%),
+    linear-gradient(45deg, #34231a 25%, transparent 25%, transparent 75%, #34231a 75%);
+  background-size: 32px 32px;
+  background-position: 0 0, 16px 16px;
+  image-rendering: pixelated;
   color: var(--c-text);
   font-size: var(--fs-body);
   font-family: -apple-system, "PingFang TC", sans-serif;
@@ -16,12 +23,17 @@ button {
   min-height: var(--tap-min);
   font-size: var(--fs-body);
   border-radius: var(--radius);
-  border: 0;
+  /* 像素風按鈕：粗邊框、直角、硬陰影，按下去往下沉一格。 */
+  border: 3px solid #1c120a;
+  box-shadow: inset 0 0 0 2px #8a5a30, 0 4px 0 #1c120a;
+  font-weight: 700;
+  letter-spacing: .06em;
   color: var(--c-text);
   background: var(--c-surface);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
+button:active { transform: translateY(3px); box-shadow: inset 0 0 0 2px #8a5a30, 0 1px 0 #1c120a; }
 button.primary { min-height: var(--tap-primary); font-size: var(--fs-title); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }

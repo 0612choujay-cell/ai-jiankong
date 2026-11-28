@@ -75,10 +75,10 @@ describe('PrivacyNotice：授權前先說明用途（Task 19）', () => {
     el.remove()
   })
 
-  it('按「我知道了，開始」emit agree，且不會連帶呼叫 clearAll()', () => {
+  it('按「開始遊戲」emit agree，且不會連帶呼叫 clearAll()', () => {
     let agreed = false
     const { el, app } = mountWithHandlers({ agree: () => { agreed = true } })
-    const goBtn = [...el.querySelectorAll('button')].find((b) => b.textContent === '我知道了，開始')
+    const goBtn = [...el.querySelectorAll('button')].find((b) => b.textContent === '開始遊戲')
     goBtn.click()
     expect(agreed).toBe(true)
     expect(clearAll).not.toHaveBeenCalled()

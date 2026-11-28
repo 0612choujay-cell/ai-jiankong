@@ -16,6 +16,17 @@
   <div class="stack">
     <h1>專注討伐戰：分心大魔王</h1>
 
+    <section class="howto" aria-label="怎麼玩">
+      <h2>怎麼玩</h2>
+      <ol>
+        <li>選這次要做的事和時間。</li>
+        <li>把 iPad 放好，坐在鏡頭前。</li>
+        <li>坐正、專心，英雄就會打魔王。</li>
+        <li>分心或姿勢不好，畫面會提醒你。</li>
+        <li>打倒魔王就贏了，日曆會記下今天。</li>
+      </ol>
+    </section>
+
     <p class="one-liner">
       這個遊戲會用 iPad 的前鏡頭看你的坐姿，<strong>影像不會離開這台 iPad</strong>。
     </p>
@@ -81,7 +92,7 @@
       <p v-if="scrollHintVisible" class="scroll-hint" aria-hidden="true">往下滑，還有內容</p>
     </div>
 
-    <button class="primary go" @click="$emit('agree')">我知道了，開始</button>
+    <button class="primary go" @click="$emit('agree')">開始遊戲</button>
   </div>
 </template>
 
@@ -155,6 +166,10 @@ onBeforeUnmount(() => window.removeEventListener('resize', handleResize))
 </script>
 
 <style scoped>
+.howto { max-width: 36em; text-align: left; padding: 12px 18px; background: var(--c-surface);
+         border: 3px solid #1c120a; box-shadow: inset 0 0 0 2px #8a5a30; }
+.howto h2 { margin: 0 0 6px; font-size: 22px; text-align: center; color: var(--c-accent); }
+.howto ol { margin: 0; padding-left: 1.4em; line-height: 1.6; }
 h1 { font-size: var(--fs-title); margin: 0; }
 .one-liner { font-size: 22px; line-height: 1.7; max-width: 34em; margin: 0; }
 .more { min-height: var(--tap-min); padding: 0 18px; color: var(--c-accent); background: transparent;
@@ -166,7 +181,7 @@ h1 { font-size: var(--fs-title); margin: 0; }
 .detail ul { margin: 0; padding-left: 1.3em; }
 
 /* 複審第 1 輪 I4：橫式視窗高度較窄，家長版完整說明（.detail，字最多的地方）
-   展開後如果不設高度上限，可能把唯一的出口——底下的「我知道了，開始」
+   展開後如果不設高度上限，可能把唯一的出口——底下的「開始遊戲」
    （.go）——推到摺線以下，跟直式版面同等重要這條規則牴觸。設高度上限＋
    內部捲動，讓 .detail 以外的元素（標題、一行摘要、展開／收合按鈕、.go）
    的總高度跟展開內容的長度脫鉤——不管家長版說明未來加多長，都不會影響
