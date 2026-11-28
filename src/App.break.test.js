@@ -285,6 +285,8 @@ describe('App.vue：安裝橫幅掛在哪幾個畫面', () => {
     it(`離線暖機面板：screen=${screen} / booted=${booted} → ${shown ? '出現' : '不出現'}（${why}）`, async () => {
       fakeState.screen = screen
       fakeState.booted = booted
+      // 權限畫面一掛載就會直接要鏡頭；讓它卡在「等待中」，才看得到 !booted 的暖機面板。
+      fakeSession.boot.mockImplementationOnce(() => new Promise(() => {}))
       const m = mount()
       await nextTick()
 

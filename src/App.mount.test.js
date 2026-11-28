@@ -199,12 +199,9 @@ describe('App.vue：privacy → permission → task（Task 19；【分任務校�
 
     expect(fakeState.screen).toBe('permission')
     expect(fakeSession.enterPermission, '@agree 必須真的呼叫 session.enterPermission()').toHaveBeenCalledTimes(1)
-    expect(fakeSession.boot, '同意只是換畫面，還沒有要鏡頭').not.toHaveBeenCalled()
-
-    const openButton = el.querySelector('button.primary')
-    expect(openButton.textContent.trim()).toBe('開啟鏡頭')
-    openButton.click()
+    // 沒有「開啟鏡頭」那一頁了：按下「開始遊戲」就直接要鏡頭。
     await flush()
+    expect(fakeSession.boot, '同意後直接要鏡頭').toHaveBeenCalledTimes(1)
 
     // 錯誤訊息要是小孩看得懂的中文，且給出完整的復原步驟（不是原本 App.vue
     // 那句「請到設定裡允許使用攝影機」就沒了）。
@@ -696,6 +693,7 @@ describe('Task 22c F：離線暖機面板搬到權限流程（Ruling DR）', () 
     it(`screen=${screen} / booted=${booted} → ${shown ? '顯示' : '不顯示'}（${why}）`, async () => {
       fakeState.screen = screen
       fakeState.booted = booted
+      fakeSession.boot.mockImplementationOnce(() => new Promise(() => {}))
       const { el, app } = mount()
       await nextTick()
 

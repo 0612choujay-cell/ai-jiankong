@@ -15,14 +15,11 @@
 <template>
   <div class="stack">
     <template v-if="!denied">
-      <h2>接下來要開啟鏡頭</h2>
-      <p class="why">
-        iPad 會問你要不要允許使用相機，請按「<strong>允許</strong>」。<br>
-        影像只在這台 iPad 上分析，不會被存起來也不會傳出去。
-      </p>
-      <button class="primary go" :disabled="working" @click="request">
-        {{ working ? '開啟中…' : '開啟鏡頭' }}
-      </button>
+      <!-- 不再有「開啟鏡頭」這一頁：按下「開始遊戲」後直接跳出 iPad 的相機詢問，
+           這裡只是等待中的畫面；失敗時才出現重試按鈕（見下方 otherError）。 -->
+      <h2>{{ working ? '正在開啟鏡頭…' : '鏡頭還沒開好' }}</h2>
+      <p v-if="working" class="why">iPad 會問你要不要允許使用相機，請按「<strong>允許</strong>」。</p>
+      <button v-else class="primary go" @click="request">再試一次</button>
     </template>
 
     <template v-else>
@@ -60,7 +57,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useSession } from '../stores/session.js'
 
 const props = defineProps({ videoEl: { type: Object, default: null } })
@@ -69,7 +66,9 @@ const emit = defineEmits(['granted'])
 const session = useSession()
 const denied = ref(false)
 const otherError = ref('')
-const working = ref(false)
+const working = ref(true)
+
+onMounted(request)
 
 async function request() {
   working.value = true

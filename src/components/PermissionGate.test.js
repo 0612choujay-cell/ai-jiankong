@@ -34,19 +34,23 @@ describe('PermissionGate：授權前先說明用途（Task 19）', () => {
     bootMock.mockReset()
   })
 
-  it('關鍵護欄：掛載後、使用者按下「開啟鏡頭」之前，session.boot()（getUserMedia 的唯一入口）一次都不會被呼叫', () => {
-    mountWithHandlers()
-    expect(bootMock).not.toHaveBeenCalled()
+  // 同意已經在上一頁按「開始遊戲」時給過了；這個畫面不再有「開啟鏡頭」按鈕，
+  // 掛載後直接要鏡頭（boot() 仍是 getUserMedia 的唯一入口）。
+  it('掛載後直接呼叫一次 session.boot()，進行中顯示「正在開啟鏡頭…」且沒有按鈕', () => {
+    bootMock.mockImplementation(() => new Promise(() => {}))
+    const { el, app } = mountWithHandlers()
+    expect(bootMock).toHaveBeenCalledTimes(1)
+    expect(el.textContent).toContain('正在開啟鏡頭')
+    expect(el.querySelector('button')).toBeNull()
+    app.unmount()
+    el.remove()
   })
 
-  it('按下「開啟鏡頭」：呼叫 session.boot() 一次，成功後 emit granted', async () => {
+  it('成功後 emit granted', async () => {
     bootMock.mockResolvedValue({ ok: true })
     let granted = false
     const { el, app } = mountWithHandlers({ videoEl: null }, { granted: () => { granted = true } })
 
-    const btn = el.querySelector('button.primary')
-    expect(btn.textContent.trim()).toBe('開啟鏡頭')
-    btn.click()
     await flush()
 
     expect(bootMock).toHaveBeenCalledTimes(1)
@@ -59,7 +63,6 @@ describe('PermissionGate：授權前先說明用途（Task 19）', () => {
     bootMock.mockResolvedValue({ ok: false, error: { name: 'NotAllowedError' } })
     const { el, app } = mountWithHandlers({ videoEl: null })
 
-    el.querySelector('button.primary').click()
     await flush()
 
     expect(el.textContent).toContain('鏡頭被擋住了')
@@ -79,7 +82,6 @@ describe('PermissionGate：授權前先說明用途（Task 19）', () => {
     bootMock.mockResolvedValue({ ok: false, error: { name: 'NotAllowedError' } })
     const { el, app } = mountWithHandlers({ videoEl: null })
 
-    el.querySelector('button.primary').click()
     await flush()
 
     const stepsText = [...el.querySelectorAll('ol.steps li')].map((li) => li.textContent).join(' / ')
@@ -96,7 +98,6 @@ describe('PermissionGate：授權前先說明用途（Task 19）', () => {
     bootMock.mockResolvedValue({ ok: false, error: { name: 'NotReadableError' } })
     const { el, app } = mountWithHandlers({ videoEl: null })
 
-    el.querySelector('button.primary').click()
     await flush()
 
     expect(el.textContent).not.toContain('鏡頭被擋住了')
@@ -118,7 +119,6 @@ describe('PermissionGate：授權前先說明用途（Task 19）', () => {
     bootMock.mockResolvedValue({ ok: false, error: { name: 'NotFoundError' } })
     const { el, app } = mountWithHandlers({ videoEl: null })
 
-    el.querySelector('button.primary').click()
     await flush()
 
     expect(el.textContent).toContain('這台 iPad 找不到可以用的鏡頭')
@@ -133,7 +133,6 @@ describe('PermissionGate：授權前先說明用途（Task 19）', () => {
     let granted = false
     const { el, app } = mountWithHandlers({ videoEl: null }, { granted: () => { granted = true } })
 
-    el.querySelector('button.primary').click()
     await flush()
     expect(el.textContent).toContain('鏡頭被擋住了')
     expect(granted).toBe(false)
@@ -147,21 +146,18 @@ describe('PermissionGate：授權前先說明用途（Task 19）', () => {
     el.remove()
   })
 
-  it('請求進行中按鈕會 disabled 並顯示「開啟中…」，避免連點造成第二次 getUserMedia', async () => {
-    let resolveBoot
-    bootMock.mockImplementation(() => new Promise((resolve) => { resolveBoot = resolve }))
-    const { el, app } = mountWithHandlers({ videoEl: null })
-
-    const btn = el.querySelector('button.primary')
-    btn.click()
+  it('其他錯誤之後出現「再試一次」按鈕，按下會再呼叫一次 session.boot()', async () => {
+    bootMock.mockResolvedValueOnce({ ok: false, error: { name: 'NotReadableError' } })
+    bootMock.mockResolvedValueOnce({ ok: true })
+    let granted = false
+    const { el, app } = mountWithHandlers({ videoEl: null }, { granted: () => { granted = true } })
     await flush()
-
-    const workingBtn = el.querySelector('button.primary')
-    expect(workingBtn.disabled).toBe(true)
-    expect(workingBtn.textContent).toBe('開啟中…')
-
-    resolveBoot({ ok: true })
+    const retry = el.querySelector('button.primary')
+    expect(retry.textContent.trim()).toBe('再試一次')
+    retry.click()
     await flush()
+    expect(bootMock).toHaveBeenCalledTimes(2)
+    expect(granted).toBe(true)
     app.unmount()
     el.remove()
   })
