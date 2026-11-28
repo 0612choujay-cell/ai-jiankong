@@ -35,9 +35,11 @@
         >
       </label>
 
+      <p class="hint">選好任務，右邊設定時間</p>
+
       <div class="toolbar">
         <button type="button" class="calendar-btn" @click="emit('calendar')">📅 日曆</button>
-        <a class="quest-link" href="/quest/">⏳ 時砂冒險</a>
+        <a class="quest-link" role="button" href="/quest/">⏳ 時砂冒險</a>
         <button class="demo" @click="emitStart(true)">展示模式（20 秒）</button>
       </div>
     </div>
@@ -154,58 +156,62 @@ function emitStart(demoMode) {
 </script>
 
 <style scoped>
-/* 平板橫向版：左邊是任務筆記本，右邊是專注長度面板，像遊戲裡的任務選單。 */
+/* 任務選單（像素遊戲風）：奶油紙底、桃色面板、一列一個任務、藍色時間、下方一排寬按鈕。 */
 .board {
-  --p-bg: #e9bf8c; --p-row: #f1d6b4; --p-edge: #7a4b25; --p-dark: #b98a5c; --p-ink: #3b2412; --p-blue: #2f3fb5;
+  --p-bg: #e9b985; --p-row: #f2d4b4; --p-line: #d9ab7c; --p-light: #fbe8d0; --p-ink: #262626; --p-blue: #2f3fb5; --p-btn: #b9835b;
   width: min(1100px, 96vw); margin: 0 auto; color: var(--p-ink);
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start;
 }
-@media (min-width: 760px) { .board { grid-template-columns: minmax(0, 1.7fr) minmax(250px, 1fr); } }
+@media (min-width: 760px) { .board { grid-template-columns: minmax(0, 1.8fr) minmax(250px, 1fr); } }
 .notebook, .side {
-  display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 20px;
-  background: var(--p-bg); border: 0; margin: 4px;
-  box-shadow: 0 -4px 0 0 #2a1a0e, 0 4px 0 0 #2a1a0e, -4px 0 0 0 #2a1a0e, 4px 0 0 0 #2a1a0e, inset 4px 4px 0 0 #f8dfa6, inset -4px -4px 0 0 #a86a36;
+  display: flex; flex-direction: column; gap: 12px; padding: 26px 26px 22px; margin: 4px;
+  background: var(--p-bg);
+  outline: 4px dashed var(--p-line); outline-offset: -14px;
+  box-shadow: 0 -4px 0 0 #262626, 0 4px 0 0 #262626, -4px 0 0 0 #262626, 4px 0 0 0 #262626;
 }
-.notebook { border-top: 14px dotted #2e6f8e; }
-.board-title { font-size: var(--fs-title); margin: 0; text-align: center; letter-spacing: .15em; text-shadow: 2px 2px 0 #f6e2c3; }
-.remind { padding: 10px 14px; background: var(--p-row); border: 0; box-shadow: 0 -4px 0 0 #2a1a0e, 0 4px 0 0 #2a1a0e, -4px 0 0 0 #2a1a0e, 4px 0 0 0 #2a1a0e, inset 4px 4px 0 0 #a86a36; }
+.board-title { font-size: var(--fs-title); margin: 0; text-align: center; letter-spacing: .15em; }
+.remind { padding: 10px 14px; background: var(--p-row); box-shadow: inset 0 0 0 3px var(--p-line); text-align: left; }
 .remind h3 { margin: 0 0 6px; }
 .remind ul { margin: 0; padding-left: 1.2em; }
-.tasks { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.tasks { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 .row-wrap { display: flex; gap: 8px; align-items: stretch; }
 .task {
-  flex: 1; min-width: 0; min-height: var(--tap-primary);
+  flex: 1; min-width: 0; min-height: var(--tap-primary); margin: 0;
   display: flex; flex-direction: row; align-items: center; gap: 12px;
-  padding: 8px 14px; font-size: var(--fs-body); text-align: left;
-  color: var(--p-ink); background: var(--p-row);
+  padding: 8px 16px; font-size: 22px; text-align: left;
+  color: var(--p-ink); background: var(--p-row); font-weight: 600;
+  box-shadow: inset 0 0 0 3px var(--p-light), 0 0 0 3px var(--p-line);
 }
-.task .t-label { flex: 1; font-weight: 700; letter-spacing: .08em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tick { width: 1.4em; color: #1d7a1d; font-size: 30px; font-weight: 900; text-align: center; }
+.task:active { transform: none; }
+.task .t-label { flex: 1; letter-spacing: .08em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emoji { font-size: 28px; opacity: .55; }
+.tick { width: 1.4em; color: #1d7a1d; font-size: 32px; font-weight: 900; text-align: center; }
 .t-time { color: var(--p-blue); font-family: ui-monospace, Menlo, monospace; font-weight: 700; min-width: 4.5em; text-align: right; }
-.task.on { background: #fff0d6; }
-.trash { width: var(--tap-primary); font-size: 24px; }
-.emoji { font-size: 28px; }
-.presets { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.task.on { background: #f7dfc2; box-shadow: inset 0 0 0 3px #fff4e0, 0 0 0 3px #fff4e0, 0 0 0 6px var(--p-line); }
+.task.on .emoji { opacity: 1; }
+.trash { width: var(--tap-primary); margin: 0; font-size: 24px; background: var(--p-btn); }
+.hint { margin: 4px 0 0; text-align: center; color: #8a6a4a; font-size: 20px; letter-spacing: .08em; }
+.presets { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .preset { min-width: 76px; min-height: var(--tap-min); background: var(--p-row); }
-.preset.on { outline: 3px solid var(--p-edge); background: #fff0d6; }
+.preset.on { background: #fff4e0; }
 .stepper { display: flex; align-items: center; justify-content: center; gap: var(--gap); }
-.stepper button { width: var(--tap-primary); height: var(--tap-primary); font-size: 28px; font-weight: 900; }
+.stepper button { width: var(--tap-primary); height: var(--tap-primary); font-size: 28px; font-weight: 900; background: var(--p-light); }
 .minutes { font-size: var(--fs-title); min-width: 140px; text-align: center; }
 .minutes strong { font-size: 44px; color: var(--p-blue); font-family: ui-monospace, Menlo, monospace; }
 .custom-label { display: flex; flex-direction: column; gap: 6px; align-items: center; font-size: var(--fs-body); }
 .custom-label input {
-  min-height: var(--tap-min); width: min(360px, 90%); padding: 0 12px; font-size: var(--fs-body);
+  min-height: var(--tap-min); width: min(360px, 90%); padding: 0 12px; font-size: 20px;
   color: var(--p-blue); background: #fff7e8; border: 0; border-radius: 0; margin: 4px;
-  box-shadow: 0 -4px 0 0 #2a1a0e, 0 4px 0 0 #2a1a0e, -4px 0 0 0 #2a1a0e, 4px 0 0 0 #2a1a0e;
+  box-shadow: 0 -4px 0 0 #262626, 0 4px 0 0 #262626, -4px 0 0 0 #262626, 4px 0 0 0 #262626;
 }
-.toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-top: 4px; }
-.calendar-btn { min-height: var(--tap-min); padding: 0 16px; }
-.quest-link { color: var(--p-ink); font-size: var(--fs-body); padding: 0 8px; }
-.demo { min-height: var(--tap-min); background: var(--p-row); }
+.toolbar { display: flex; gap: 12px; justify-content: stretch; margin-top: 6px; }
+.toolbar > * { flex: 1; min-height: 68px; display: flex; align-items: center; justify-content: center; margin: 4px; background: var(--p-btn); color: #fff4e0; font-size: 20px; }
+.quest-link {
+  font-weight: 700; letter-spacing: .06em; text-decoration: none;
+  box-shadow: 0 -4px 0 0 #262626, 0 4px 0 0 #262626, -4px 0 0 0 #262626, 4px 0 0 0 #262626,
+    inset 4px 4px 0 0 #d9a37c, inset -4px -4px 0 0 #8a5a3a;
+}
 .boss-hp { font-size: var(--fs-body); margin: 0; text-align: center; }
-.go {
-  width: 100%; min-height: 84px; font-size: 32px; font-weight: 900; letter-spacing: .3em;
-  background: #e0a85c;
-}
+.go { width: 100%; min-height: 84px; font-size: 32px; font-weight: 900; letter-spacing: .3em; background: var(--p-btn); color: #fff4e0; }
 .privacy-line { font-size: 14px; max-width: 36em; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 </style>

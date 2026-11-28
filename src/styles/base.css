@@ -4,8 +4,8 @@ body {
   /* 全部畫面共用的像素格底色（米色方格），每一頁都一樣。 */
   background-color: var(--c-bg);
   background-image:
-    linear-gradient(45deg, #ecdcbc 25%, transparent 25%, transparent 75%, #ecdcbc 75%),
-    linear-gradient(45deg, #ecdcbc 25%, transparent 25%, transparent 75%, #ecdcbc 75%);
+    linear-gradient(45deg, #f1e5b8 25%, transparent 25%, transparent 75%, #f1e5b8 75%),
+    linear-gradient(45deg, #f1e5b8 25%, transparent 25%, transparent 75%, #f1e5b8 75%);
   background-size: 32px 32px;
   background-position: 0 0, 16px 16px;
   image-rendering: pixelated;
@@ -23,7 +23,7 @@ video { object-fit: cover; }
    顏色只用一組固定的 5 色（墨色、亮面、底色、暗面、米色），沒有漸層、沒有模糊。 */
 :root {
   --px: 4px;
-  --px-ink: #2a1a0e; --px-light: #f8dfa6; --px-face: #e0a85c; --px-dark: #a86a36;
+  --px-ink: #262626; --px-light: #f8dfa6; --px-face: #e0a85c; --px-dark: #a86a36;
 }
 button {
   min-width: var(--tap-min);
