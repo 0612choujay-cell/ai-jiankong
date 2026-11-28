@@ -51,6 +51,7 @@
     <p class="boss-hp">魔王血量 {{ bossHp }}</p>
 
     <button type="button" class="calendar-btn" @click="emit('calendar')">📅 日曆</button>
+    <a class="quest-link" href="/quest/">⏳ 時砂冒險</a>
 
     <!--
       按鈕文字從「開始討伐」改成「準備開始」（【分任務校準】的必然後果）。
@@ -166,6 +167,7 @@ h2 { font-size: var(--fs-title); margin: 0; }
   color: var(--c-text); background: var(--c-surface); border: 2px solid var(--c-accent); border-radius: 10px;
 }
 .boss-hp { color: var(--c-text-dim); font-size: var(--fs-body); margin: 0; }
+.quest-link { color: var(--c-text-dim); font-size: var(--fs-body); }
 .go { min-width: 260px; }
 .demo { min-height: var(--tap-min); color: var(--c-text-dim); background: transparent; }
 .privacy-line { font-size: 15px; color: var(--c-text-dim); max-width: 36em; margin: 0;

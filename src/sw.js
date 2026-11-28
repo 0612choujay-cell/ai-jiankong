@@ -23,6 +23,9 @@ self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET') return
 
+  // /quest/ 是獨立的小遊戲（時砂冒險），不走這個 app 的離線外殼。
+  if (new URL(request.url).pathname.startsWith('/quest')) return
+
   if (request.mode === 'navigate') {
     event.respondWith(handleNavigation(request))
     return
