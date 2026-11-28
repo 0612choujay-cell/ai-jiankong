@@ -1,14 +1,15 @@
 * { box-sizing: border-box; }
 html, body, #app { height: 100%; margin: 0; }
 body {
-  /* 全部畫面共用的像素格底色（深木色方格），每一頁都一樣。 */
+  /* 全部畫面共用的像素格底色（米色方格），每一頁都一樣。 */
   background-color: var(--c-bg);
   background-image:
-    linear-gradient(45deg, #34231a 25%, transparent 25%, transparent 75%, #34231a 75%),
-    linear-gradient(45deg, #34231a 25%, transparent 25%, transparent 75%, #34231a 75%);
+    linear-gradient(45deg, #ecdcbc 25%, transparent 25%, transparent 75%, #ecdcbc 75%),
+    linear-gradient(45deg, #ecdcbc 25%, transparent 25%, transparent 75%, #ecdcbc 75%);
   background-size: 32px 32px;
   background-position: 0 0, 16px 16px;
   image-rendering: pixelated;
+  -webkit-font-smoothing: none;
   color: var(--c-text);
   font-size: var(--fs-body);
   font-family: -apple-system, "PingFang TC", sans-serif;
@@ -18,22 +19,38 @@ body {
 html, body { overflow-x: hidden; }
 /* 鏡頭畫面一律 cover，兩個方向都不得變形 */
 video { object-fit: cover; }
+/* 像素風按鈕：一格 = 4px。邊框是四條退一格的實心線，所以四個角是階梯狀的缺角；
+   顏色只用一組固定的 5 色（墨色、亮面、底色、暗面、米色），沒有漸層、沒有模糊。 */
+:root {
+  --px: 4px;
+  --px-ink: #2a1a0e; --px-light: #f8dfa6; --px-face: #e0a85c; --px-dark: #a86a36;
+}
 button {
   min-width: var(--tap-min);
   min-height: var(--tap-min);
+  margin: var(--px);
   font-size: var(--fs-body);
-  border-radius: var(--radius);
-  /* 像素風按鈕：粗邊框、直角、硬陰影，按下去往下沉一格。 */
-  border: 3px solid #1c120a;
-  box-shadow: inset 0 0 0 2px #8a5a30, 0 4px 0 #1c120a;
   font-weight: 700;
   letter-spacing: .06em;
-  color: var(--c-text);
-  background: var(--c-surface);
+  border: 0;
+  border-radius: 0;
+  color: var(--px-ink);
+  background: var(--px-face);
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--px-ink), 0 var(--px) 0 0 var(--px-ink),
+    calc(-1 * var(--px)) 0 0 0 var(--px-ink), var(--px) 0 0 0 var(--px-ink),
+    inset var(--px) var(--px) 0 0 var(--px-light), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 var(--px-dark);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-button:active { transform: translateY(3px); box-shadow: inset 0 0 0 2px #8a5a30, 0 1px 0 #1c120a; }
+button:active {
+  transform: translateY(var(--px));
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--px-ink), 0 var(--px) 0 0 var(--px-ink),
+    calc(-1 * var(--px)) 0 0 0 var(--px-ink), var(--px) 0 0 0 var(--px-ink),
+    inset var(--px) var(--px) 0 0 var(--px-dark);
+}
+button:disabled { opacity: 1; background: #cdb88f; color: #7a6548; }
 button.primary { min-height: var(--tap-primary); font-size: var(--fs-title); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }

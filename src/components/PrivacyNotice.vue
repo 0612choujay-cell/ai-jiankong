@@ -167,7 +167,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', handleResize))
 
 <style scoped>
 .howto { max-width: 36em; text-align: left; padding: 12px 18px; background: var(--c-surface);
-         border: 3px solid #1c120a; box-shadow: inset 0 0 0 2px #8a5a30; }
+         border: 0; margin: 4px;
+         box-shadow: 0 -4px 0 0 #2a1a0e, 0 4px 0 0 #2a1a0e, -4px 0 0 0 #2a1a0e, 4px 0 0 0 #2a1a0e, inset 4px 4px 0 0 #a86a36; }
 .howto h2 { margin: 0 0 6px; font-size: 22px; text-align: center; color: var(--c-accent); }
 .howto ol { margin: 0; padding-left: 1.4em; line-height: 1.6; }
 h1 { font-size: var(--fs-title); margin: 0; }
