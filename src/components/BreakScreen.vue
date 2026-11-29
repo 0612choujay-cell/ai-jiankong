@@ -132,7 +132,7 @@ onBeforeUnmount(() => { clearInterval(timer) })
 
 <style scoped>
 .break { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--c-bg); }
-.quest { flex: 1; width: 100%; border: 0; background: #fff; }
+.quest { flex: 1; min-height: 0; width: 100%; border: 0; background: #12131a; }
 .bar {
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   padding: 8px 14px max(8px, env(safe-area-inset-bottom)); background: var(--c-bg);
