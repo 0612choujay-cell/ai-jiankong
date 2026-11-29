@@ -1,17 +1,19 @@
 <template>
-  <div class="stack break">
-    <p class="tag">休息回合</p>
-    <p class="clock">{{ mm }}:{{ ss }}</p>
-
-    <!-- 休息時玩「時砂冒險」：英雄跟著這 5 分鐘的休息一起探險（遊戲自己在休息結束時停止）。 -->
+  <div class="break">
+    <!-- 休息時整個畫面都是「時砂冒險」；5 分鐘倒數在上方細細一條，背景裡照常計時。 -->
     <iframe class="quest" src="/quest/?rest=1" title="時砂冒險" loading="eager" />
-    <ul class="moves">
-      <li v-for="m in MOVES" :key="m">{{ m }}</li>
-    </ul>
-
-    <p class="boss-line">{{ bossLine }}</p>
-
-    <button class="primary done" @click="finish">休息夠了，繼續討伐</button>
+    <div class="bar">
+      <p class="tag">休息回合</p>
+      <p class="clock">{{ mm }}:{{ ss }}</p>
+      <details class="tips">
+        <summary>休息小提醒</summary>
+        <ul class="moves">
+          <li v-for="m in MOVES" :key="m">{{ m }}</li>
+        </ul>
+        <p class="boss-line">{{ bossLine }}</p>
+      </details>
+      <button class="done" @click="finish">休息夠了，繼續討伐</button>
+    </div>
   </div>
 </template>
 
@@ -129,15 +131,18 @@ onBeforeUnmount(() => { clearInterval(timer) })
 </script>
 
 <style scoped>
-.quest { width: min(560px, 94vw); height: 46vh; min-height: 260px; border: 0; background: #fff;
-         box-shadow: 0 -4px 0 0 #262626, 0 4px 0 0 #262626, -4px 0 0 0 #262626, 4px 0 0 0 #262626; }
-.break { gap: 20px; }
-.tag { font-size: var(--fs-body); color: var(--c-text-dim); margin: 0; letter-spacing: .3em; }
-.clock { font-size: clamp(64px, 18vmin, 140px); font-weight: 800; margin: 0;
-         font-variant-numeric: tabular-nums; line-height: 1; }
-.moves { list-style: none; padding: 20px; margin: 0; background: var(--c-surface);
-         border-radius: var(--radius); text-align: left; font-size: 20px; line-height: 2.1;
-         max-width: 28em; }
+.break { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--c-bg); }
+.quest { flex: 1; width: 100%; border: 0; background: #fff; }
+.bar {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 8px 14px max(8px, env(safe-area-inset-bottom)); background: var(--c-bg);
+}
+.tag { font-size: 15px; color: var(--c-text-dim); margin: 0; letter-spacing: .3em; }
+.clock { font-size: 36px; font-weight: 800; margin: 0; font-variant-numeric: tabular-nums; line-height: 1; }
+.tips { flex: 1; min-width: 120px; font-size: 16px; }
+.tips summary { cursor: pointer; }
+.tips[open] { position: absolute; left: 0; right: 0; bottom: 100%; padding: 12px 18px; background: var(--c-surface); }
+.moves { list-style: none; padding: 0; margin: 8px 0; text-align: left; font-size: 18px; line-height: 1.9; }
 .boss-line { font-size: var(--fs-number); color: var(--c-boss); margin: 0; }
-.done { min-width: 280px; }
+.done { min-width: 220px; }
 </style>
