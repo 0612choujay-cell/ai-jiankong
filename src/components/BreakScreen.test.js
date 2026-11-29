@@ -61,15 +61,15 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('BreakScreen：三分鐘倒數', () => {
-  it('一掛載就顯示 03:00，過了 60 秒顯示 02:00（不是每 tick 減 1000 的累減）', async () => {
+describe('BreakScreen：五分鐘倒數', () => {
+  it('一掛載就顯示 05:00，過了 60 秒顯示 04:00（不是每 tick 減 1000 的累減）', async () => {
     const m = mount()
     await nextTick()
-    expect(m.el.querySelector('.clock').textContent).toBe('03:00')
+    expect(m.el.querySelector('.clock').textContent).toBe('05:00')
 
     vi.advanceTimersByTime(60_000)
     await nextTick()
-    expect(m.el.querySelector('.clock').textContent).toBe('02:00')
+    expect(m.el.querySelector('.clock').textContent).toBe('04:00')
 
     m.unmount()
   })
@@ -78,7 +78,7 @@ describe('BreakScreen：三分鐘倒數', () => {
     const m = mount()
     await nextTick()
 
-    vi.advanceTimersByTime(3 * 60_000)
+    vi.advanceTimersByTime(5 * 60_000)
     await nextTick()
     expect(m.el.querySelector('.clock').textContent).toBe('00:00')
     expect(m.doneCount()).toBe(1)
@@ -132,7 +132,7 @@ describe('BreakScreen：done 只准發生一次（這個年齡層按了沒反應
     await nextTick()
 
     m.btn('休息夠了').click()
-    vi.advanceTimersByTime(3 * 60_000)
+    vi.advanceTimersByTime(5 * 60_000)
     await nextTick()
 
     expect(m.doneCount()).toBe(1)
@@ -226,7 +226,7 @@ describe('BreakScreen：休息畫面不得觸發任何 TTS（休戰台詞是靜�
     await nextTick()
     m.btn('休息夠了，繼續討伐').click()
     await nextTick()
-    vi.advanceTimersByTime(3 * 60_000)
+    vi.advanceTimersByTime(5 * 60_000)
     await nextTick()
 
     expect(speak).not.toHaveBeenCalled()

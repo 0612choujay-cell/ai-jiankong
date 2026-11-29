@@ -3,6 +3,8 @@
     <p class="tag">休息回合</p>
     <p class="clock">{{ mm }}:{{ ss }}</p>
 
+    <!-- 休息時玩「時砂冒險」：英雄跟著這 5 分鐘的休息一起探險（遊戲自己在休息結束時停止）。 -->
+    <iframe class="quest" src="/quest/?rest=1" title="時砂冒險" loading="eager" />
     <ul class="moves">
       <li v-for="m in MOVES" :key="m">{{ m }}</li>
     </ul>
@@ -30,7 +32,7 @@ const props = defineProps({
   rand: { type: Function, default: null },
 })
 
-const BREAK_MS = 3 * 60_000
+const BREAK_MS = 5 * 60_000
 
 /**
  * 伸展建議。
@@ -127,6 +129,8 @@ onBeforeUnmount(() => { clearInterval(timer) })
 </script>
 
 <style scoped>
+.quest { width: min(560px, 94vw); height: 46vh; min-height: 260px; border: 0; background: #fff;
+         box-shadow: 0 -4px 0 0 #262626, 0 4px 0 0 #262626, -4px 0 0 0 #262626, 4px 0 0 0 #262626; }
 .break { gap: 20px; }
 .tag { font-size: var(--fs-body); color: var(--c-text-dim); margin: 0; letter-spacing: .3em; }
 .clock { font-size: clamp(64px, 18vmin, 140px); font-weight: 800; margin: 0;
