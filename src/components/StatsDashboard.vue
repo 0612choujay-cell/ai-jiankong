@@ -34,6 +34,7 @@
       <ul class="goal-list">
         <li v-for="g in loot.goals" :key="g.label" :class="{ met: g.met }">{{ g.met ? '✔' : '✘' }} {{ g.label }}</li>
       </ul>
+      <p class="manage"><a href="/quest/">管理英雄：升級、技能、裝備</a></p>
     </section>
 
     <TaskCheck :task-type="taskType" :task-label="taskLabel" :on-save="savePhoto" />
@@ -279,6 +280,7 @@ onBeforeUnmount(() => { for (const c of charts) c.destroy() })
 .gear-list .epic { color: #8a2be2; font-weight: 700; }
 .goal-list li { color: var(--c-text-dim); }
 .goal-list li.met { color: #1d7a1d; font-weight: 700; }
+.manage { margin: 10px 0 0; }
 .none { margin: 0; color: var(--c-text-dim); }
 .improve, .improve-ok { max-width: 36em; margin: 0 auto; }
 .improve article { margin: 12px 0; padding: 12px 16px; background: var(--c-surface); border-radius: 12px; }

@@ -2,6 +2,7 @@
   <video ref="videoEl" class="hidden-cam" playsinline muted />
 
   <JournalCalendar v-if="calendarOpen" @close="calendarOpen = false" />
+  <ReviewScreen v-if="reviewOpen" @close="reviewOpen = false" />
 
   <PrivacyNotice
     v-if="s.screen === 'privacy'"
@@ -18,6 +19,7 @@
     v-else-if="s.screen === 'task'"
     @start="onTaskChosen"
     @calendar="calendarOpen = true"
+    @review="reviewOpen = true"
   />
 
   <StatsDashboard
@@ -312,6 +314,7 @@
 </template>
 
 <script setup>
+import ReviewScreen from './components/ReviewScreen.vue'
 import JournalCalendar from './components/JournalCalendar.vue'
 import { ref, onBeforeUnmount } from 'vue'
 import PrivacyNotice from './components/PrivacyNotice.vue'
@@ -417,6 +420,7 @@ const STAFF_TAP_COUNT = 5
 const STAFF_TAP_WINDOW_MS = 600
 const settingsOpen = ref(false)
 const calendarOpen = ref(false)
+const reviewOpen = ref(false)
 const confirmNewVisitor = ref(false)
 let staffTaps = 0
 let staffTapTimer = 0

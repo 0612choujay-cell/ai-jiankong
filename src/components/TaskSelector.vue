@@ -41,6 +41,7 @@
 
       <div class="toolbar">
         <button type="button" class="calendar-btn" @click="emit('calendar')">📅 日曆</button>
+        <button type="button" class="calendar-btn" @click="emit('review')">📊 回顧</button>
         <a class="quest-link" role="button" href="/quest/">⏳ 時砂冒險</a>
         <button class="demo" @click="emitStart(true)">展示模式（20 秒）</button>
       </div>
@@ -87,7 +88,7 @@ import {
   DURATION_PRESETS, DURATION_MIN_MIN, DURATION_MAX_MIN, DEFAULT_DURATION_MIN, bossHpFor,
 } from '../core/battleConfig.js'
 
-const emit = defineEmits(['start', 'calendar'])
+const emit = defineEmits(['start', 'calendar', 'review'])
 
 const TASKS = [
   { value: 'homework', label: '寫作業', emoji: '✏️' },
