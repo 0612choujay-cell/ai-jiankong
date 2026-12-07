@@ -24,7 +24,7 @@ export const CAM_SIZES = [{ id: 'half', name: '一半' }, { id: 'small', name: '
 
 const KEY = 'focus-quest:hero-setup'
 export const DEFAULT_SETUP = {
-  cls: 'warrior', weapon: 'sword', armor: 'leather', music: 'off', text: 'normal', cam: 'half', chosen: false,
+  cls: 'warrior', weapon: 'sword', armor: 'leather', music: 'off', text: 'normal', cam: 'small', chosen: false,
 }
 
 const ids = (list) => list.map((x) => x.id)

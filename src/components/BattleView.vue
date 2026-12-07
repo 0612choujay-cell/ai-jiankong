@@ -5,7 +5,7 @@
     <!-- 英雄側：使用者自己的鏡頭即時畫面（鏡射同一條 MediaStream 的第二個
          <video>，不搬動 App.vue 那顆真正接了 getUserMedia 的節點——跟
          CalibrationWizard 是同一個既有模式）。 -->
-    <section class="arena__hero" :class="{ struck: heroStruck, popup: camPopup }">
+    <section class="arena__hero" :class="{ struck: heroStruck, warn: camPopup }">
       <ChestZoomLayer :inference="inferenceSvc" :video="localVideo">
         <video ref="localVideo" class="cam" playsinline muted autoplay />
         <!-- 骨架線疊加層：讓小孩看得到系統「看到」他的哪幾個點（兩肩＋頸線）。
