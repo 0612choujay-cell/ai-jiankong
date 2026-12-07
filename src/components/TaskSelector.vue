@@ -10,6 +10,8 @@
         </ul>
       </section>
 
+      <HeroSetup />
+
       <div class="tasks" role="radiogroup" aria-label="任務類型">
         <div v-for="t in rows" :key="t.key" class="row-wrap">
           <button
@@ -79,6 +81,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import HeroSetup from './HeroSetup.vue'
 import { listEntries } from '../core/journalStore.js'
 import {
   DURATION_PRESETS, DURATION_MIN_MIN, DURATION_MAX_MIN, DEFAULT_DURATION_MIN, bossHpFor,

@@ -55,3 +55,6 @@ button.primary { min-height: var(--tap-primary); font-size: var(--fs-title); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
+
+/* 顯示設定：文字放大（英雄設定 → 文字）。 */
+html[data-text='large'] { --fs-body: 21px; --fs-title: 34px; --fs-number: 27px; }

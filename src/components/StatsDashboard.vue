@@ -23,6 +23,19 @@
       <p v-if="historyError" class="hint warn">讀不到以前的紀錄</p>
     </header>
 
+    <section v-if="loot" class="loot" aria-label="戰利品">
+      <h3>戰利品</h3>
+      <p class="gold">🪙 金幣 {{ loot.gold }}</p>
+      <ul v-if="loot.items.length" class="gear-list">
+        <li v-for="(it, i) in loot.items" :key="i" :class="it.rarity">🎁 {{ it.name }}（{{ it.rarityName }}）</li>
+      </ul>
+      <p v-else class="none">這次沒有掉裝備</p>
+      <h3>目標 {{ loot.goalsMet }} / {{ loot.goals.length }}</h3>
+      <ul class="goal-list">
+        <li v-for="g in loot.goals" :key="g.label" :class="{ met: g.met }">{{ g.met ? '✔' : '✘' }} {{ g.label }}</li>
+      </ul>
+    </section>
+
     <TaskCheck :task-type="taskType" :task-label="taskLabel" :on-save="savePhoto" />
 
     <section v-if="improvements.length" class="improve">
@@ -89,6 +102,8 @@
 <script setup>
 import TaskCheck from './TaskCheck.vue'
 import JournalCalendar from './JournalCalendar.vue'
+import { computeLoot } from '../core/loot.js'
+import { heroSetup } from '../stores/heroSetup.js'
 import { saveEntry } from '../core/journalStore.js'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import {
@@ -132,6 +147,7 @@ const TASK_NAME = { homework: '寫作業', reading: '看書', vocab: '背單字'
 const journalVersion = ref(0)
 const entryAt = Date.now()
 const entryId = `${entryAt}`
+const loot = computed(() => (props.record ? computeLoot(props.record, heroSetup) : null))
 const extra = { photo: null, finished: null, aiReason: '' }
 function entrySnapshot() {
   const r = props.record
@@ -146,6 +162,7 @@ function entrySnapshot() {
     improvements: improvements.value.map((it) => ({ label: it.label, count: it.count ?? 0, why: it.why, tips: [...it.tips] })),
     events: props.events.map((e) => ({ text: describe(e), photo: e.photo ?? null })),
     axes: axes.value.map((a) => ({ label: a.label, value: a.value })),
+    loot: loot.value ? { gold: loot.value.gold, items: loot.value.items.map((i) => i.name), goalsMet: loot.value.goalsMet, goals: loot.value.goals.length } : null,
     ...extra,
   }
 }
@@ -246,6 +263,16 @@ onBeforeUnmount(() => { for (const c of charts) c.destroy() })
 </script>
 
 <style scoped>
+.loot { max-width: 36em; padding: 12px 18px; background: var(--c-surface); text-align: left;
+        box-shadow: 0 -4px 0 0 #262626, 0 4px 0 0 #262626, -4px 0 0 0 #262626, 4px 0 0 0 #262626; margin: 4px; }
+.loot h3 { margin: 6px 0; }
+.gold { font-size: 26px; font-weight: 800; margin: 0; }
+.gear-list, .goal-list { list-style: none; margin: 0; padding: 0; line-height: 1.9; }
+.gear-list .rare { color: #1f4fd8; }
+.gear-list .epic { color: #8a2be2; font-weight: 700; }
+.goal-list li { color: var(--c-text-dim); }
+.goal-list li.met { color: #1d7a1d; font-weight: 700; }
+.none { margin: 0; color: var(--c-text-dim); }
 .improve, .improve-ok { max-width: 36em; margin: 0 auto; }
 .improve article { margin: 12px 0; padding: 12px 16px; background: var(--c-surface); border-radius: 12px; }
 .improve h4 { margin: 0 0 4px; font-size: var(--fs-body); }

@@ -105,6 +105,12 @@
            同一組，不是第二套狀態機。BossSprite 自己不讀 store、不計時。 -->
       <p v-if="idleBanner" class="idle-banner" aria-live="polite">{{ IDLE_TEXT }}</p>
       <p v-if="roaring" class="roar-text" aria-hidden="true">{{ PHONE_ALERT_TEXT }}！</p>
+      <!-- 英雄自動打怪：職業與裝備是使用者在任務畫面自己選的；金幣隨攻擊次數增加。 -->
+      <div class="hero-fighter" :class="{ attack: bossStruck }" aria-hidden="true">
+        <span class="hf-body">{{ heroClass.emoji }}</span>
+        <span class="hf-gear">{{ heroWeapon.emoji }}{{ heroArmor.emoji }}</span>
+      </div>
+      <p class="loot-hud" aria-hidden="true">🪙 {{ goldNow }}</p>
       <BossSprite
         :struck="bossStruck"
         :charging="hasPendingTrap"
@@ -257,6 +263,10 @@ import { copyKeyForEvent } from '../core/bossDialogue.js'
 import { BATTLE } from '../core/battleConfig.js'
 import { createBackAlarm } from '../core/backAlarm.js'
 import { getSharedCtx, getAlarmBuffer } from '../core/sharedAudio.js'
+import { HERO_CLASSES, WEAPONS, ARMORS } from '../core/heroSetup.js'
+import { heroSetup } from '../stores/heroSetup.js'
+import { goldForAttacks } from '../core/loot.js'
+import { createMusic } from '../core/music.js'
 import { playChime } from '../core/restPrompt.js'
 import { playGong, speakNow, PHONE_ALERT_TEXT, PHONE_ALERT_LANG, PHONE_ALERT_REPEAT_MS } from '../core/phoneAlert.js'
 
@@ -275,6 +285,18 @@ const viewEvent = ref(null)
 const eventCount = computed(() => (s.eventLog ?? []).length)
 const recentEvents = computed(() => (s.eventLog ?? []).slice(-8).reverse())
 const battle = computed(() => s.battle)
+const heroClass = computed(() => HERO_CLASSES.find((c) => c.id === heroSetup.cls) ?? HERO_CLASSES[0])
+const heroWeapon = computed(() => WEAPONS.find((w) => w.id === heroSetup.weapon) ?? WEAPONS[0])
+const heroArmor = computed(() => ARMORS.find((a) => a.id === heroSetup.armor) ?? ARMORS[0])
+const goldNow = computed(() => goldForAttacks(battle.value?.attacks))
+
+// 背景音樂：只在 🔊 開著、而且使用者選了音樂時播放。
+const music = createMusic(getSharedCtx)
+function syncMusic() {
+  if (heroSetup.music !== 'off' && s.voiceEnabled) music.start(heroSetup.music)
+  else music.stop()
+}
+watch(() => [heroSetup.music, s.voiceEnabled], syncMusic)
 const paused = computed(() => s.paused)
 
 // Important 1（版面／可及性複審）：CoachBanner 與 App.vue 的 .health-overlay
@@ -860,6 +882,7 @@ function pollHud() {
 }
 
 onMounted(() => {
+  syncMusic()
   document.addEventListener('visibilitychange', onVisibility)
   getAlarmBuffer() // 確保「分心了」音檔已在載入
   attachPreview()
@@ -873,6 +896,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  music.stop()
   document.removeEventListener('visibilitychange', onVisibility)
   backAlarm.stop()
   stopPhoneAlert()
@@ -885,6 +909,18 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.hero-fighter {
+  position: absolute; left: 7%; bottom: 12%; z-index: 1; display: flex; flex-direction: column; align-items: center;
+  pointer-events: none; transition: transform .12s;
+}
+.hero-fighter.attack { transform: translateX(8vmin); }
+.hf-body { font-size: clamp(64px, 16vmin, 140px); line-height: 1; }
+.hf-gear { font-size: clamp(22px, 5vmin, 44px); }
+.loot-hud {
+  position: absolute; left: 14px; top: 88px; z-index: 4; margin: 0; padding: 4px 12px; font-size: 24px; font-weight: 800;
+  background: var(--c-bg); color: var(--c-text);
+  box-shadow: 0 -3px 0 0 #262626, 0 3px 0 0 #262626, -3px 0 0 0 #262626, 3px 0 0 0 #262626;
+}
 .rest-prompt {
   position: absolute; left: 50%; bottom: max(96px, env(safe-area-inset-bottom)); transform: translateX(-50%);
   z-index: 6; display: flex; align-items: center; gap: 14px; padding: 10px 18px;

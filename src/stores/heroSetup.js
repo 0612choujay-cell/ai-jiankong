@@ -1,0 +1,14 @@
+import { reactive } from 'vue'
+import { loadSetup, saveSetup, applyDisplay } from '../core/heroSetup.js'
+
+// 全 App 共用一份英雄設定（任務畫面改、戰鬥畫面讀）。
+export const heroSetup = reactive(loadSetup())
+
+export function updateSetup(patch) {
+  Object.assign(heroSetup, patch)
+  saveSetup(heroSetup)
+  heroSetup.chosen = true
+  applyDisplay(heroSetup)
+}
+
+applyDisplay(heroSetup)

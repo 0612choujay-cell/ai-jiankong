@@ -29,30 +29,17 @@
   --attack-dy: 0%;
 }
 
-/* 橫式：左半自己、右半魔王 */
-@media (orientation: landscape) {
-  .arena {
-    grid-template-columns: 1fr 1fr;
-    /* 顯式宣告列高，不依賴 align-content 的 stretch 預設行為
-       在 min-height 容器上的解讀——直接寫明，不用賭。 */
-    grid-template-rows: 1fr;
-    grid-template-areas: 'hero boss';
-    --attack-dx: 100%;
-    --attack-dy: 0%;
-  }
+/* 上下分割（直式、橫式都一樣）：上半是英雄自動打怪，下半是鏡頭看坐姿。
+   「鏡頭」設成「小一點」時，上半多一點（3:2）。 */
+.arena {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas: 'boss' 'hero';
+  /* 英雄在下半（鏡頭），魔王在上半：攻擊特效往上飛。 */
+  --attack-dx: 0%;
+  --attack-dy: -100%;
 }
-
-/* 直式：上半自己、下半魔王 */
-@media (orientation: portrait) {
-  .arena {
-    /* 與橫式對稱顯式宣告，避免日後維護者誤判哪一軸是特別處理過的 */
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr;
-    grid-template-areas: 'hero' 'boss';
-    --attack-dx: 0%;
-    --attack-dy: 100%;
-  }
-}
+html[data-cam='small'] .arena { grid-template-rows: 3fr 2fr; }
 
 .arena__hero { grid-area: hero; position: relative; overflow: hidden; }
 .arena__boss { grid-area: boss; position: relative; overflow: hidden;
