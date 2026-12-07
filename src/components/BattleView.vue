@@ -1,9 +1,11 @@
 <template>
   <div class="arena" :class="{ regrouping: battle?.regrouping }">
+    <!-- 全螢幕遊戲：英雄自己探險、打怪、撿金幣和裝備。坐姿不好時暫停，鏡頭畫面跳出來。 -->
+    <iframe ref="questFrame" class="quest-full" :src="questSrc" title="時砂冒險" @load="sendMoving" />
     <!-- 英雄側：使用者自己的鏡頭即時畫面（鏡射同一條 MediaStream 的第二個
          <video>，不搬動 App.vue 那顆真正接了 getUserMedia 的節點——跟
          CalibrationWizard 是同一個既有模式）。 -->
-    <section class="arena__hero" :class="{ struck: heroStruck }">
+    <section class="arena__hero" :class="{ struck: heroStruck, popup: camPopup }">
       <ChestZoomLayer :inference="inferenceSvc" :video="localVideo">
         <video ref="localVideo" class="cam" playsinline muted autoplay />
         <!-- 骨架線疊加層：讓小孩看得到系統「看到」他的哪幾個點（兩肩＋頸線）。
@@ -264,7 +266,7 @@ import { BATTLE } from '../core/battleConfig.js'
 import { createBackAlarm } from '../core/backAlarm.js'
 import { getSharedCtx, getAlarmBuffer } from '../core/sharedAudio.js'
 import { HERO_CLASSES, WEAPONS, ARMORS } from '../core/heroSetup.js'
-import { heroSetup } from '../stores/heroSetup.js'
+import { heroSetup, questLoot } from '../stores/heroSetup.js'
 import { goldForAttacks } from '../core/loot.js'
 import { createMusic } from '../core/music.js'
 import { playChime } from '../core/restPrompt.js'
@@ -285,6 +287,20 @@ const viewEvent = ref(null)
 const eventCount = computed(() => (s.eventLog ?? []).length)
 const recentEvents = computed(() => (s.eventLog ?? []).slice(-8).reverse())
 const battle = computed(() => s.battle)
+
+// 全螢幕遊戲：只有坐得好（沒有壞姿勢、沒有分心的東西、沒暫停）才往前走；否則鏡頭跳出來。
+const questFrame = ref(null)
+const questSrc = `/quest/?battle=1&cls=${encodeURIComponent(heroSetup.cls)}`
+const camPopup = computed(() => (Boolean(s.posture) && s.posture !== 'upright') || s.phoneVisible)
+const questMoving = computed(() => !camPopup.value && !s.paused)
+function sendMoving() {
+  questFrame.value?.contentWindow?.postMessage({ type: 'tsq-moving', on: questMoving.value }, window.location.origin)
+}
+watch(questMoving, sendMoving)
+function onQuestMessage(e) {
+  if (e.origin !== window.location.origin || e.data?.type !== 'tsq-loot') return
+  Object.assign(questLoot, { seen: true, gold: e.data.gold, kills: e.data.kills, items: e.data.items ?? [] })
+}
 const heroClass = computed(() => HERO_CLASSES.find((c) => c.id === heroSetup.cls) ?? HERO_CLASSES[0])
 const heroWeapon = computed(() => WEAPONS.find((w) => w.id === heroSetup.weapon) ?? WEAPONS[0])
 const heroArmor = computed(() => ARMORS.find((a) => a.id === heroSetup.armor) ?? ARMORS[0])
@@ -882,6 +898,8 @@ function pollHud() {
 }
 
 onMounted(() => {
+  Object.assign(questLoot, { seen: false, gold: 0, kills: 0, items: [] })
+  window.addEventListener('message', onQuestMessage)
   syncMusic()
   document.addEventListener('visibilitychange', onVisibility)
   getAlarmBuffer() // 確保「分心了」音檔已在載入
@@ -896,6 +914,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('message', onQuestMessage)
+  questFrame.value?.contentWindow?.postMessage({ type: 'tsq-stop' }, window.location.origin)
   music.stop()
   document.removeEventListener('visibilitychange', onVisibility)
   backAlarm.stop()

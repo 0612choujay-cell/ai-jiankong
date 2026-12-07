@@ -12,3 +12,6 @@ export function updateSetup(patch) {
 }
 
 applyDisplay(heroSetup)
+
+// 這一場在遊戲裡實際撿到的東西（遊戲 iframe 用 postMessage 回報），結算頁直接顯示。
+export const questLoot = reactive({ seen: false, gold: 0, kills: 0, items: [] })

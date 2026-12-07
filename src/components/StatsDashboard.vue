@@ -103,7 +103,7 @@
 import TaskCheck from './TaskCheck.vue'
 import JournalCalendar from './JournalCalendar.vue'
 import { computeLoot } from '../core/loot.js'
-import { heroSetup } from '../stores/heroSetup.js'
+import { heroSetup, questLoot } from '../stores/heroSetup.js'
 import { saveEntry } from '../core/journalStore.js'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import {
@@ -147,7 +147,14 @@ const TASK_NAME = { homework: '寫作業', reading: '看書', vocab: '背單字'
 const journalVersion = ref(0)
 const entryAt = Date.now()
 const entryId = `${entryAt}`
-const loot = computed(() => (props.record ? computeLoot(props.record, heroSetup) : null))
+const RARITY_NAME = { common: '普通', uncommon: '優良', rare: '稀有', epic: '史詩', legendary: '傳說' }
+const loot = computed(() => {
+  if (!props.record) return null
+  const base = computeLoot(props.record, heroSetup)
+  // 有玩遊戲就用遊戲裡真的撿到的金幣與裝備；沒有（例如展示模式）才用估算值。
+  if (!questLoot.seen) return base
+  return { ...base, gold: questLoot.gold, items: questLoot.items.map((i) => ({ name: i.name, rarity: i.rarity, rarityName: RARITY_NAME[i.rarity] ?? i.rarity })) }
+})
 const extra = { photo: null, finished: null, aiReason: '' }
 function entrySnapshot() {
   const r = props.record
