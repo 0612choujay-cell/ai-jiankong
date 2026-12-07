@@ -32,7 +32,7 @@
 /* 整個畫面都是遊戲（iframe）。魔王那一半（舊的戰鬥畫面）不再顯示，但狀態機照常在背景計時；
    鏡頭預覽平常藏起來，坐姿不好時才跳出來，坐好了就退回去繼續玩。 */
 .arena { display: block; --attack-dx: 0%; --attack-dy: -100%; background: #1d3b22; }
-.arena__boss { display: none; }
+.arena .arena__boss { display: none !important; }
 .quest-full { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 0; background: #1d3b22; }
 
 .arena__hero { grid-area: hero; position: relative; overflow: hidden; }
