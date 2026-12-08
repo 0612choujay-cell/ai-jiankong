@@ -34,8 +34,16 @@
       <ul class="goal-list">
         <li v-for="g in loot.goals" :key="g.label" :class="{ met: g.met }">{{ g.met ? '✔' : '✘' }} {{ g.label }}</li>
       </ul>
-      <p class="manage"><a href="/quest/">管理英雄：升級、技能、裝備</a></p>
     </section>
+
+    <section class="hero-box" aria-label="我的英雄">
+      <iframe :key="heroKey" class="hero-frame" src="/quest/?hero=1" title="騎士" tabindex="-1" aria-hidden="true" />
+      <div class="hero-actions">
+        <button class="opt" type="button" @click="openGear('bag')">👕 換裝備</button>
+        <button class="opt" type="button" @click="openGear('shop')">🏠 去城鎮買東西</button>
+      </div>
+    </section>
+    <GearOverlay v-if="gearTab" :tab="gearTab" @close="closeGear" />
 
     <TaskCheck :task-type="taskType" :task-label="taskLabel" :on-save="savePhoto" />
 
@@ -102,11 +110,17 @@
 
 <script setup>
 import TaskCheck from './TaskCheck.vue'
+import GearOverlay from './GearOverlay.vue'
 import JournalCalendar from './JournalCalendar.vue'
 import { computeLoot } from '../core/loot.js'
 import { heroSetup, questLoot } from '../stores/heroSetup.js'
 import { saveEntry } from '../core/journalStore.js'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+
+const gearTab = ref('')
+const heroKey = ref(0)
+const openGear = (t) => { gearTab.value = t }
+const closeGear = () => { gearTab.value = ''; heroKey.value += 1 }
 import {
   Chart, PieController, ArcElement, LineController, LineElement, PointElement,
   RadarController, RadialLinearScale, LinearScale, CategoryScale, Tooltip,
@@ -280,7 +294,10 @@ onBeforeUnmount(() => { for (const c of charts) c.destroy() })
 .gear-list .epic { color: #8a2be2; font-weight: 700; }
 .goal-list li { color: var(--c-text-dim); }
 .goal-list li.met { color: #1d7a1d; font-weight: 700; }
-.manage { margin: 10px 0 0; }
+.hero-box { display: flex; align-items: center; gap: 14px; max-width: 36em; padding: 10px 18px; background: var(--c-surface); text-align: left;
+            box-shadow: 0 -4px 0 0 #262626, 0 4px 0 0 #262626, -4px 0 0 0 #262626, 4px 0 0 0 #262626; margin: 8px 4px; }
+.hero-frame { width: 128px; height: 128px; border: 0; background: transparent; pointer-events: none; flex: none; }
+.hero-actions { display: flex; flex-direction: column; gap: 8px; }
 .none { margin: 0; color: var(--c-text-dim); }
 .improve, .improve-ok { max-width: 36em; margin: 0 auto; }
 .improve article { margin: 12px 0; padding: 12px 16px; background: var(--c-surface); border-radius: 12px; }

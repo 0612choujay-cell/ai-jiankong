@@ -49,10 +49,7 @@
         </div>
       </div>
     </div>
-    <div v-if="gearOpen" class="gear-overlay">
-      <iframe class="gear-frame" src="/quest/?gear=1" title="換裝備" />
-      <button class="opt gear-back" type="button" @click="closeGear">返回</button>
-    </div>
+    <GearOverlay v-if="gearOpen" @close="closeGear" />
   </section>
 </template>
 
@@ -61,6 +58,7 @@ import { HERO_CLASSES, MUSIC, TEXT_SIZES, CAM_SIZES } from '../core/heroSetup.js
 import { createMusic } from '../core/music.js'
 import { getSharedCtx, unlockAudioFromGesture } from '../core/sharedAudio.js'
 import { ref } from 'vue'
+import GearOverlay from './GearOverlay.vue'
 import { heroSetup, updateSetup } from '../stores/heroSetup.js'
 
 const gearOpen = ref(false)
@@ -89,9 +87,6 @@ function pickMusic(id) {
 .hero-preview { flex: 0 0 140px; text-align: center; padding: 10px 6px; background: #f4a98a; box-shadow: 0 0 0 3px #262626; }
 .hp-frame { width: 128px; height: 128px; border: 0; background: transparent; pointer-events: none; }
 .hp-gear-btn { margin-top: 8px; }
-.gear-overlay { position: fixed; inset: 0; z-index: 100; background: #2a2018; }
-.gear-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.gear-back { position: absolute; right: 16px; bottom: 16px; min-height: 48px; padding: 0 24px; font-size: 20px; }
 .hp-name { margin-top: 6px; font-weight: 700; }
 .hs-options { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
