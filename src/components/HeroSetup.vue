@@ -2,10 +2,10 @@
   <section class="hero-setup" aria-label="我的英雄">
     <h3>我的英雄</h3>
     <div class="hs-body">
-      <div class="hero-preview" aria-hidden="true">
-        <div class="hp-face">🛡️</div>
-        <div class="hp-gear"><span>{{ weaponEmoji }}</span><span>{{ armorEmoji }}</span></div>
+      <div class="hero-preview">
+        <iframe :key="previewKey" class="hp-frame" src="/quest/?hero=1" title="騎士" tabindex="-1" aria-hidden="true" />
         <div class="hp-name">騎士</div>
+        <button class="opt hp-gear-btn" type="button" @click="gearOpen = true">👕 換裝備</button>
       </div>
       <div class="hs-options">
         <div v-if="HERO_CLASSES.length > 1" class="group" role="group" aria-label="職業">
@@ -15,26 +15,6 @@
             :aria-pressed="heroSetup.cls === c.id" @click="updateSetup({ cls: c.id })"
           >
             {{ c.emoji }} {{ c.name }}
-          </button>
-        </div>
-
-        <div v-if="WEAPONS.length > 1" class="group" role="group" aria-label="武器">
-          <span class="g-label">武器</span>
-          <button
-            v-for="w in WEAPONS" :key="w.id" class="opt" :class="{ on: heroSetup.weapon === w.id }"
-            :aria-pressed="heroSetup.weapon === w.id" @click="updateSetup({ weapon: w.id })"
-          >
-            {{ w.emoji }} {{ w.name }}
-          </button>
-        </div>
-
-        <div class="group" role="group" aria-label="護甲">
-          <span class="g-label">護甲</span>
-          <button
-            v-for="a in ARMORS" :key="a.id" class="opt" :class="{ on: heroSetup.armor === a.id }"
-            :aria-pressed="heroSetup.armor === a.id" @click="updateSetup({ armor: a.id })"
-          >
-            {{ a.emoji }} {{ a.name }}
           </button>
         </div>
 
@@ -69,18 +49,23 @@
         </div>
       </div>
     </div>
+    <div v-if="gearOpen" class="gear-overlay">
+      <iframe class="gear-frame" src="/quest/?gear=1" title="換裝備" />
+      <button class="opt gear-back" type="button" @click="closeGear">返回</button>
+    </div>
   </section>
 </template>
 
 <script setup>
-import { HERO_CLASSES, WEAPONS, ARMORS, MUSIC, TEXT_SIZES, CAM_SIZES } from '../core/heroSetup.js'
+import { HERO_CLASSES, MUSIC, TEXT_SIZES, CAM_SIZES } from '../core/heroSetup.js'
 import { createMusic } from '../core/music.js'
 import { getSharedCtx, unlockAudioFromGesture } from '../core/sharedAudio.js'
-import { computed } from 'vue'
+import { ref } from 'vue'
 import { heroSetup, updateSetup } from '../stores/heroSetup.js'
 
-const weaponEmoji = computed(() => (WEAPONS.find((w) => w.id === heroSetup.weapon) ?? WEAPONS[0]).emoji)
-const armorEmoji = computed(() => (ARMORS.find((a) => a.id === heroSetup.armor) ?? ARMORS[0]).emoji)
+const gearOpen = ref(false)
+const previewKey = ref(0)
+function closeGear() { gearOpen.value = false; previewKey.value += 1 }
 
 // 選音樂時先聽一小段（在點擊手勢裡，iOS 才允許出聲）。
 const preview = createMusic(getSharedCtx)
@@ -100,9 +85,13 @@ function pickMusic(id) {
 .hero-setup { display: flex; flex-direction: column; gap: 6px; text-align: left; }
 .hero-setup h3 { margin: 0 0 2px; text-align: center; letter-spacing: .15em; }
 .hs-body { display: flex; gap: 14px; align-items: flex-start; }
-.hero-preview { flex: 0 0 120px; text-align: center; padding: 10px 6px; background: #f7edc6; box-shadow: 0 0 0 3px #262626; }
-.hp-face { font-size: 64px; line-height: 1.1; }
-.hp-gear { font-size: 28px; display: flex; justify-content: center; gap: 8px; }
+
+.hero-preview { flex: 0 0 140px; text-align: center; padding: 10px 6px; background: #f4a98a; box-shadow: 0 0 0 3px #262626; }
+.hp-frame { width: 128px; height: 128px; border: 0; background: transparent; pointer-events: none; }
+.hp-gear-btn { margin-top: 8px; }
+.gear-overlay { position: fixed; inset: 0; z-index: 100; background: #2a2018; }
+.gear-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.gear-back { position: absolute; right: 16px; bottom: 16px; min-height: 48px; padding: 0 24px; font-size: 20px; }
 .hp-name { margin-top: 6px; font-weight: 700; }
 .hs-options { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
