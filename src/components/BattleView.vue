@@ -106,6 +106,7 @@
            battle.phase。上面 .arena__boss 的 class 與這裡的 prop 綁的是
            同一組，不是第二套狀態機。BossSprite 自己不讀 store、不計時。 -->
       <p v-if="idleBanner" class="idle-banner" aria-live="polite">{{ IDLE_TEXT }}</p>
+      <p v-if="drinkBanner" class="idle-banner" aria-live="polite">{{ DRINK_TEXT }}</p>
       <p v-if="roaring" class="roar-text" aria-hidden="true">{{ PHONE_ALERT_TEXT }}！</p>
       <!-- 英雄自動打怪：職業與裝備是使用者在任務畫面自己選的；金幣隨攻擊次數增加。 -->
       <div class="hero-fighter" :class="{ attack: bossStruck }" aria-hidden="true">
@@ -810,7 +811,34 @@ function onVisibility() {
     backAlarm.stop()
   }
 }
+// 兩分鐘內喝水超過兩次：念出來並顯示一行字。
+const DRINK_TEXT = '先別喝了，會一直跑廁所'
+const DRINK_SPEECH = '先停一下，喝太多水會一直上廁所'
+const drinkBanner = ref(false)
+let drinkTimer = 0
+watch(() => s.drinkAlertAt, (at) => {
+  if (!at) return
+  drinkBanner.value = true
+  clearTimeout(drinkTimer)
+  drinkTimer = setTimeout(() => { drinkBanner.value = false }, 6000)
+  speakNow(DRINK_SPEECH, 'zh-TW')
+})
+// 不專心（眼睛看別處或閉上、發呆、拿了不該拿的東西）：每隔幾秒扣金幣，扣到 0 為止。
+const PENALTY_EVERY_MS = 3000
+const PENALTY_COINS = 3
+const unfocused = computed(() => !s.paused && (s.idle || s.drowsy || s.phoneVisible || s.posture === 'gazeAway'))
+let penaltyTimer = 0
+watch(unfocused, (on) => {
+  clearInterval(penaltyTimer)
+  penaltyTimer = 0
+  if (!on) return
+  const send = () => questFrame.value?.contentWindow?.postMessage({ type: 'tsq-penalty', gold: PENALTY_COINS }, window.location.origin)
+  send()
+  penaltyTimer = setInterval(send, PENALTY_EVERY_MS)
+})
 function stopPhoneAlert() {
+  clearInterval(penaltyTimer)
+  clearTimeout(drinkTimer)
   clearInterval(idleTimer)
   clearTimeout(roarFallback)
   clearTimeout(roarTimer)

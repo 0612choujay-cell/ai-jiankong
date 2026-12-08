@@ -113,6 +113,8 @@ const state = reactive({
   restPrompt: false,
   // 沒在做事（手不動、沒拿書／杯子／水瓶）持續 IDLE_HOLD_MS 以上。純布林。
   idle: false,
+  // 兩分鐘內喝水超過兩次：最近一次提醒的時間戳（0＝沒有）。純數字。
+  drinkAlertAt: 0,
   // 事件紀錄（時間＋原因，純文字標籤；見 core/eventLog.js）。
   eventLog: [],
   // 單向緊急降檔（perfMonitor.js）的觀測面：latencyEma 是純數字（推論延遲的
@@ -631,6 +633,22 @@ let handMotion = null
 let handMotionAt = 0
 let studyItemUntil = 0
 let idleSince = null
+// 喝水偵測：連續兩次物件偵測都在嘴邊才算一口，兩口之間至少隔 DRINK_GAP_MS；
+// DRINK_WINDOW_MS 內超過 DRINK_LIMIT 口就提醒，提醒後重新計。
+const DRINK_GAP_MS = 6000
+const DRINK_WINDOW_MS = 120_000
+const DRINK_LIMIT = 2
+let drinkStreak = 0
+let drinkTimes = []
+function noteDrinking(now, drinking) {
+  drinkStreak = drinking ? drinkStreak + 1 : 0
+  if (drinkStreak !== 2) return
+  const last = drinkTimes[drinkTimes.length - 1]
+  if (last !== undefined && now - last < DRINK_GAP_MS) return
+  drinkTimes = drinkTimes.filter((t) => now - t < DRINK_WINDOW_MS)
+  drinkTimes.push(now)
+  if (drinkTimes.length > DRINK_LIMIT) { state.drinkAlertAt = Date.now(); drinkTimes = [] }
+}
 
 function updateIdle(now) {
   const motionKnown = handMotion !== null && now - handMotionAt < 1500
@@ -683,6 +701,7 @@ async function frame(gen) {
       } else {
         state.phoneVisible = Boolean(r.metrics.phoneVisible)
         if (r.metrics.studyItem) studyItemUntil = now + STUDY_ITEM_TTL_MS
+        if (!autoBaseline) noteDrinking(now, Boolean(r.metrics.drinking))
       }
     }
     updateIdle(now)

@@ -54,6 +54,7 @@ const SPECS = [{ key: 'pose', fps: 30 }, { key: 'face', fps: 3 }, { key: 'object
  */
 /** 「正在做事」的物品：書、杯子、水瓶。出現在人的範圍內就不算發呆。 */
 const STUDY_LABELS = Object.freeze(['book', 'cup', 'bottle'])
+const DRINK_LABELS = Object.freeze(['bottle', 'cup', 'wine glass'])
 const STUDY_MIN_SCORE = 0.4
 const WRIST_L = 15
 const WRIST_R = 16
@@ -469,7 +470,29 @@ export function createInferenceService({ videoEl }) {
     return handMotionEma
   }
 
+  // 嘴巴的位置（姿勢點 9、10 的中點）與耳距：只在這個函式內部用來判斷「瓶子／杯子在不在嘴邊」，
+  // 座標算完就不往外送，外面只看得到一個布林值 drinking。
+  let mouth = null
+  function updateMouth(landmarks, now) {
+    const a = landmarks?.[9]
+    const b = landmarks?.[10]
+    const e1 = landmarks?.[7]
+    const e2 = landmarks?.[8]
+    if (!a || !b || !e1 || !e2 || (a.visibility ?? 1) < 0.4 || (b.visibility ?? 1) < 0.4) { mouth = null; return }
+    mouth = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, r: Math.max(0.12, 1.5 * Math.hypot(e1.x - e2.x, e1.y - e2.y)), at: now }
+  }
+  function nearMouth(box, now) {
+    if (!mouth || now - mouth.at > PERSON_BOX_MAX_AGE_MS) return false
+    const w = videoEl?.videoWidth ?? 0
+    const h = videoEl?.videoHeight ?? 0
+    if (!(w > 0 && h > 0) || !box) return false
+    const cx = ((box.originX ?? 0) + (box.width ?? 0) / 2) / w
+    const cy = ((box.originY ?? 0) + (box.height ?? 0) / 2) / h
+    return Math.hypot(cx - mouth.x, cy - mouth.y) < mouth.r
+  }
+
   function updatePersonBox(landmarks, now) {
+    updateMouth(landmarks, now)
     if (!Array.isArray(landmarks) || landmarks.length === 0) return
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
     for (let i = 0; i < landmarks.length; i += 1) {
@@ -630,7 +653,12 @@ export function createInferenceService({ videoEl }) {
             inPersonRegion(d.boundingBox, now) && (d.categories ?? []).some(
               (c) => STUDY_LABELS.includes(c.categoryName) && c.score >= STUDY_MIN_SCORE,
             ))
-          metrics = { phoneVisible, studyItem }
+          // 喝水：瓶子／杯子的中心靠近嘴巴。同樣只回傳布林值。
+          const drinking = (r?.detections ?? []).some((d) =>
+            nearMouth(d.boundingBox, now) && (d.categories ?? []).some(
+              (c) => DRINK_LABELS.includes(c.categoryName) && c.score >= STUDY_MIN_SCORE,
+            ))
+          metrics = { phoneVisible, studyItem, drinking }
         }
 
         const latencyMs = performance.now() - startedAt

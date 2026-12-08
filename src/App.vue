@@ -316,13 +316,15 @@
 <script setup>
 import ReviewScreen from './components/ReviewScreen.vue'
 import JournalCalendar from './components/JournalCalendar.vue'
-import { ref, onBeforeUnmount } from 'vue'
+import { ref, watch, onBeforeUnmount } from 'vue'
 import PrivacyNotice from './components/PrivacyNotice.vue'
 import PermissionGate from './components/PermissionGate.vue'
 import TaskSelector from './components/TaskSelector.vue'
 import BattleView from './components/BattleView.vue'
 import StatsDashboard from './components/StatsDashboard.vue'
-import { unlockAudioFromGesture } from './core/sharedAudio.js'
+import { unlockAudioFromGesture, getSharedCtx } from './core/sharedAudio.js'
+import { speakNow } from './core/phoneAlert.js'
+import { playChime } from './core/restPrompt.js'
 import BreakScreen from './components/BreakScreen.vue'
 import InstallGuide from './components/InstallGuide.vue'
 import OfflineWarmup from './components/OfflineWarmup.vue'
@@ -334,6 +336,13 @@ import { useSession } from './stores/session.js'
 
 const session = useSession()
 const s = session.state
+
+// 遊戲結束：響一聲再說出來，讓人知道可以看成績了。
+watch(() => s.screen, (now, before) => {
+  if (now !== 'stats' || before !== 'battle') return
+  playChime(getSharedCtx())
+  speakNow('遊戲結束了', 'zh-TW')
+})
 const videoEl = ref(null)
 
 // Task 19：PermissionGate 的 request() 已經呼叫過 session.boot()，這裡只負責
