@@ -699,6 +699,29 @@ export function createInferenceService({ videoEl }) {
 
     latencyEma: () => latencyEma,
 
+    /**
+     * 人離開鏡頭又回來時，追蹤器可能卡在「上一個人」的狀態、再也認不出新進來的人。
+     * 把姿勢與臉部模型切到圖片模式再切回影片模式，就會清掉內部的追蹤狀態，
+     * 下一幀從頭重新找人。只在沒有推論進行中的時候做（用 inFlight 擋住 step）。
+     */
+    async resetTracking() {
+      if (inFlight) return false
+      inFlight = true
+      try {
+        for (const t of [tasks.pose, tasks.face]) {
+          try {
+            await t?.setOptions({ runningMode: 'IMAGE' })
+            await t?.setOptions({ runningMode: 'VIDEO' })
+          } catch { /* 這個模型重設失敗就保持原樣，下一輪再試 */ }
+        }
+        health.pose.consecutiveFailures = 0
+        health.face.consecutiveFailures = 0
+        return true
+      } finally {
+        inFlight = false
+      }
+    },
+
     // ── 基準層：唯一的「值」寫入者是 store ───────────────────────────
     // setScale / setEnabled 寫的是 base，不是 scheduler。真正送進 scheduler 的
     // 是 base 與校準疊加層合成出來的結果（applyLayers）。

@@ -243,6 +243,24 @@ let battleStartAt = 0
 let fsmPausedCombined = false
 // 最後一次拿到「有效」pose／face 結果的時間，見 FRESHNESS_TIMEOUT_MS 說明。
 let lastValidPoseAt = 0
+// 人離開鏡頭又回來要認得出來：一段時間都沒有看到人，就定期重設追蹤器並確認鏡頭還在出畫面。
+const LOST_PERSON_MS = 3000
+const RECOVER_EVERY_MS = 3000
+let lastRecoverAt = 0
+let recovering = false
+async function recoverIfLost(now) {
+  if (recovering || state.paused || autoBaseline || !inference) return
+  if (now - lastValidPoseAt < LOST_PERSON_MS || now - lastRecoverAt < RECOVER_EVERY_MS) return
+  lastRecoverAt = now
+  recovering = true
+  try {
+    await inference.resetTracking()
+    // 鏡頭本身停了（畫面全黑、串流結束）就叫它回來；活著的話 resume() 只是確認它在播放。
+    await camera?.resume()
+  } catch { /* 下一輪再試 */ } finally {
+    recovering = false
+  }
+}
 let lastValidFaceAt = 0
 // 暫停／背景「這一次」開始的時間點；resume 時用來把 lastValid*At 往前平移
 // （見 shiftFreshness()）。null 代表目前沒有處於暫停／背景造成的新鮮度懸置狀態。
@@ -706,6 +724,7 @@ async function frame(gen) {
     }
     updateIdle(now)
     expireRestPrompt(now)
+    recoverIfLost(now)
 
     // 暖機（靜默校準）期間畫面還在穩定，桌上原本就有的東西、剛進入畫面的雜訊
     // 都不算分心：不開手機陷阱、不敲鑼。暖機結束後才從「畫面乾淨」重新開始。

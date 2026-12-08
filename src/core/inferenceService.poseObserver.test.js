@@ -153,6 +153,7 @@ describe('onPoseFrame()：座標只用推的，而且只推那一幀', () => {
       'onFaceFrame',
       'onHandFrame',
       'onPoseFrame',
+      'resetTracking', // 重設追蹤器（不回傳任何資料）：人離開又回來時用
       'setCalibrationBoost',
       'setEnabled',
       'setScale',
