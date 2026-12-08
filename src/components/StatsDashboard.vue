@@ -42,6 +42,7 @@
         <button class="opt" type="button" @click="openGear('bag')">👕 換裝備</button>
         <button class="opt" type="button" @click="openGear('up')">⚒ 強化裝備</button>
         <button class="opt" type="button" @click="openGear('shop')">🏠 去城鎮買東西</button>
+        <button class="opt" type="button" @click="openGear('sell')">💰 賣東西</button>
       </div>
     </section>
     <GearOverlay v-if="gearTab" :tab="gearTab" @close="closeGear" />
