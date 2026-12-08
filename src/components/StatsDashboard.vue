@@ -40,6 +40,7 @@
       <iframe :key="heroKey" class="hero-frame" src="/quest/?hero=1" title="騎士" tabindex="-1" aria-hidden="true" />
       <div class="hero-actions">
         <button class="opt" type="button" @click="openGear('bag')">👕 換裝備</button>
+        <button class="opt" type="button" @click="openGear('up')">⚒ 強化裝備</button>
         <button class="opt" type="button" @click="openGear('shop')">🏠 去城鎮買東西</button>
       </div>
     </section>

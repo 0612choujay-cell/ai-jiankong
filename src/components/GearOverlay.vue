@@ -1,6 +1,6 @@
 <template>
   <div class="gear-overlay">
-    <iframe class="gear-frame" :src="`/quest/?gear=1&tab=${tab}`" :title="tab === 'shop' ? '城鎮商店' : '換裝備'" />
+    <iframe class="gear-frame" :src="`/quest/?gear=1&tab=${tab}`" :title="tab === 'shop' ? '城鎮商店' : tab === 'up' ? '強化裝備' : '換裝備'" />
     <button class="opt gear-back" type="button" @click="$emit('close')">返回</button>
   </div>
 </template>
