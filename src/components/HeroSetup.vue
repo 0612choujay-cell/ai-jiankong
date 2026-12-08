@@ -2,7 +2,7 @@
   <section class="hero-setup" aria-label="我的英雄">
     <h3>我的英雄</h3>
 
-    <div class="group" role="group" aria-label="職業">
+    <div v-if="HERO_CLASSES.length > 1" class="group" role="group" aria-label="職業">
       <span class="g-label">職業</span>
       <button
         v-for="c in HERO_CLASSES" :key="c.id" class="opt" :class="{ on: heroSetup.cls === c.id }"
@@ -12,7 +12,7 @@
       </button>
     </div>
 
-    <div class="group" role="group" aria-label="武器">
+    <div v-if="WEAPONS.length > 1" class="group" role="group" aria-label="武器">
       <span class="g-label">武器</span>
       <button
         v-for="w in WEAPONS" :key="w.id" class="opt" :class="{ on: heroSetup.weapon === w.id }"

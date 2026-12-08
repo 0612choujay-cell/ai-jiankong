@@ -1,13 +1,9 @@
 // 使用者自選的英雄設定：職業、裝備、音樂、顯示。只存在這台 iPad 的 localStorage。
 export const HERO_CLASSES = [
-  { id: 'warrior', emoji: '🛡️', name: '戰士' },
-  { id: 'mage', emoji: '🧙', name: '法師' },
-  { id: 'ranger', emoji: '🏹', name: '弓手' },
+  { id: 'warrior', emoji: '🛡️', name: '騎士' },
 ]
 export const WEAPONS = [
   { id: 'sword', emoji: '⚔️', name: '長劍' },
-  { id: 'staff', emoji: '🪄', name: '法杖' },
-  { id: 'bow', emoji: '🏹', name: '長弓' },
 ]
 export const ARMORS = [
   { id: 'cloth', emoji: '👘', name: '布衣' },

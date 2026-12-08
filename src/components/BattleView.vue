@@ -290,7 +290,7 @@ const battle = computed(() => s.battle)
 
 // 全螢幕遊戲：只有坐得好（沒有壞姿勢、沒有分心的東西、沒暫停）才往前走；否則鏡頭跳出來。
 const questFrame = ref(null)
-const questSrc = `/quest/?battle=1&cls=${encodeURIComponent(heroSetup.cls)}`
+const questSrc = '/quest/?battle=1'
 const camPopup = computed(() => (Boolean(s.posture) && s.posture !== 'upright') || s.phoneVisible)
 const questMoving = computed(() => !camPopup.value && !s.paused)
 function sendMoving() {

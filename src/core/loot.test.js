@@ -32,8 +32,8 @@ describe('heroSetup：存取與壞資料', () => {
   it('沒存過就用預設；存過會讀回來；亂填的值退回預設', () => {
     const st = mem()
     expect(loadSetup(st)).toEqual(DEFAULT_SETUP)
-    saveSetup({ ...DEFAULT_SETUP, cls: 'mage', music: 'calm' }, st)
-    expect(loadSetup(st)).toMatchObject({ cls: 'mage', music: 'calm', chosen: true })
+    saveSetup({ ...DEFAULT_SETUP, cls: 'warrior', music: 'calm' }, st)
+    expect(loadSetup(st)).toMatchObject({ cls: 'warrior', music: 'calm', chosen: true })
     st.setItem('focus-quest:hero-setup', JSON.stringify({ cls: 'dragon', music: 'loud' }))
     expect(loadSetup(st)).toMatchObject({ cls: 'warrior', music: 'off' })
   })
