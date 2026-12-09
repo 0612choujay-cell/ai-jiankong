@@ -102,9 +102,16 @@ export function createCameraCapture({ videoEl, onEnded }) {
     return ok
   }
 
+  /** 畫面凍住（track 還寫著 live、影片卻不再前進）時用：不看狀態，整個重開。 */
+  async function restart() {
+    const { ok } = await start()
+    return ok
+  }
+
   return {
     start,
     stop,
+    restart,
     setEnabled: setTrackEnabled,
     readyState: getReadyState,
     isRunning: () => getReadyState() === 'live',

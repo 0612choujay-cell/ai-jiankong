@@ -248,15 +248,27 @@ const LOST_PERSON_MS = 3000
 const RECOVER_EVERY_MS = 3000
 let lastRecoverAt = 0
 let recovering = false
+let lastVideoT = -1
+let lastVideoMoveAt = 0
 async function recoverIfLost(now) {
   if (recovering || state.paused || autoBaseline || !inference) return
-  if (now - lastValidPoseAt < LOST_PERSON_MS || now - lastRecoverAt < RECOVER_EVERY_MS) return
+  // 畫面凍住也算：影片時間好幾秒都沒往前走（從背景回來後常見），不管有沒有看到人都要重開鏡頭。
+  const vt = bootVideoEl?.currentTime
+  if (typeof vt === 'number') {
+    if (vt !== lastVideoT) { lastVideoT = vt; lastVideoMoveAt = now }
+  } else lastVideoMoveAt = now
+  const frozen = !document.hidden && now - lastVideoMoveAt > 4000
+  const lostPerson = now - lastValidPoseAt >= LOST_PERSON_MS
+  if (!frozen && !lostPerson) return
+  if (now - lastRecoverAt < RECOVER_EVERY_MS) return
   lastRecoverAt = now
   recovering = true
   try {
-    await inference.resetTracking()
-    // 鏡頭本身停了（畫面全黑、串流結束）就叫它回來；活著的話 resume() 只是確認它在播放。
-    await camera?.resume()
+    if (lostPerson) await inference.resetTracking()
+    // 鏡頭本身停了（畫面全黑、串流結束、凍住）就叫它回來；正常的話 resume() 只是確認它在播放。
+    if (frozen && camera?.restart) await camera.restart() // 凍住的 track 看起來還活著，resume() 認不出來，所以直接重開
+    else await camera?.resume()
+    lastVideoMoveAt = performance.now()
   } catch { /* 下一輪再試 */ } finally {
     recovering = false
   }
