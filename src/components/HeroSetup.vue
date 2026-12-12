@@ -5,7 +5,7 @@
       <div class="hero-preview">
         <iframe :key="previewKey" class="hp-frame" src="/quest/?hero=1" title="騎士" tabindex="-1" aria-hidden="true" />
         <div class="hp-name">騎士</div>
-        <button class="opt hp-gear-btn" type="button" @click="gearOpen = true">👕 換裝備</button>
+        <button class="opt hp-gear-btn" type="button" @click="gearOpen = true">換裝備</button>
       </div>
       <div class="hs-options">
         <div v-if="HERO_CLASSES.length > 1" class="group" role="group" aria-label="職業">
