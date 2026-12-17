@@ -812,8 +812,8 @@ function onVisibility() {
   }
 }
 // 兩分鐘內喝水超過兩次：念出來並顯示一行字。
-const DRINK_TEXT = '先別喝了，會一直跑廁所'
-const DRINK_SPEECH = '先停一下，喝太多水會一直上廁所'
+const DRINK_TEXT = '不要喝太多水'
+const DRINK_SPEECH = '不要喝太多水喔，會一直想上廁所'
 const drinkBanner = ref(false)
 let drinkTimer = 0
 watch(() => s.drinkAlertAt, (at) => {

@@ -69,6 +69,8 @@ const IGNORED_LABELS = Object.freeze([
   'person', 'bottle', 'cup', 'wine glass', 'book',
   'chair', 'couch', 'bed', 'dining table', 'bench', 'potted plant', 'vase',
   'clock', 'toilet', 'sink', 'refrigerator', 'oven', 'microwave', 'toaster',
+  // 鉛筆在 COCO 裡沒有自己的類別，模型常把它當成這幾種細長的東西：不算分心
+  'toothbrush', 'spoon', 'fork', 'knife',
 ])
 const DISTRACTING_LABELS = Object.freeze([
   'cell phone',
